@@ -1,0 +1,534 @@
+---
+title: Certifications & Regulatory Compliance
+description: Documenso's compliance status for industry certifications and regulatory frameworks.
+---
+
+
+## Compliance Status Overview
+
+| Certification  | Status                 | Scope                       |
+| -------------- | ---------------------- | --------------------------- |
+| SOC 2          | Compliant              | Documenso Cloud             |
+| 21 CFR Part 11 | Compliant (Enterprise) | FDA-regulated industries    |
+| ISO 27001      | Planned                | Information security        |
+| HIPAA          | Planned                | Healthcare data protection  |
+
+<Callout type="info">
+  Compliance certifications apply to Documenso Cloud. Self-hosted deployments are responsible for
+  their own compliance based on configuration and operational practices.
+</Callout>
+
+---
+
+## SOC 2
+
+<Callout type="info">Status: [Compliant](https://documen.so/trust)</Callout>
+
+SOC 2 (Service Organization Control 2) is a framework for managing and auditing the security, availability, processing integrity, confidentiality, and data privacy in cloud and IT service organizations, established by the American Institute of Certified Public Accountants (AICPA).
+
+### What SOC 2 Covers
+
+<Accordions type="multiple">
+  <Accordion title="Security">
+    The system is protected against unauthorized access (both physical and logical):
+
+    - Access controls and authentication
+    - Network security and firewalls
+    - Intrusion detection and monitoring
+    - Secure software development lifecycle
+    - Vulnerability management
+
+  </Accordion>
+  <Accordion title="Availability">
+    The system is available for operation and use as committed or agreed:
+
+    - Infrastructure redundancy
+    - Backup and disaster recovery
+    - Monitoring and incident response
+    - Capacity planning
+
+  </Accordion>
+  <Accordion title="Processing Integrity">
+    System processing is complete, valid, accurate, timely, and authorized:
+
+    - Data validation and error handling
+    - Quality assurance processes
+    - Audit trails and logging
+    - Change management
+
+  </Accordion>
+  <Accordion title="Confidentiality">
+    Information designated as confidential is protected:
+
+    - Data classification
+    - Encryption at rest and in transit
+    - Secure data deletion
+    - Confidentiality agreements
+
+  </Accordion>
+  <Accordion title="Privacy">
+    Personal information is collected, used, retained, disclosed, and disposed of properly:
+
+    - Privacy notices and consent
+    - Data minimization
+    - Data subject rights
+    - Sub-processor management
+
+  </Accordion>
+</Accordions>
+
+### SOC 2 Type II
+
+Documenso maintains SOC 2 Type II certification, which includes:
+
+- **Type II audit** - Tests controls over a period of time (not just at a point in time)
+- **Independent auditor** - Third-party CPA firm evaluates controls
+- **Annual renewal** - Audits conducted annually to maintain certification
+
+### Obtaining SOC 2 Reports
+
+SOC 2 reports are available to customers and prospects under NDA:
+
+- Visit [documen.so/trust](https://documen.so/trust) to request access
+- Reports include detailed control descriptions and test results
+- Available for due diligence and vendor assessments
+
+<Callout type="info">
+  SOC 2 reports are confidential and require an NDA. Contact Documenso to request a report for your
+  compliance review.
+</Callout>
+
+---
+
+## 21 CFR Part 11
+
+<Callout type="info">Status: Compliant (Enterprise License)</Callout>
+
+21 CFR Part 11 is a regulation by the U.S. Food and Drug Administration (FDA) that establishes the criteria for electronic records and electronic signatures to ensure their authenticity, integrity, and confidentiality in FDA-regulated industries.
+
+### Industries Affected
+
+21 CFR Part 11 applies to organizations in:
+
+- Pharmaceutical manufacturing
+- Medical device manufacturing
+- Biotechnology
+- Clinical research and trials
+- Food and beverage production
+- Any FDA-regulated industry using electronic records
+
+### Main Requirements
+
+<Accordions type="multiple">
+  <Accordion title="Validation of Systems">
+    **Requirement:** Systems must be validated to ensure accuracy, reliability, and consistent
+    intended performance.
+
+    **How Documenso complies:**
+
+    - Documented software development lifecycle
+    - Automated testing and quality assurance
+    - Change control procedures
+    - System validation documentation available for Enterprise customers
+
+  </Accordion>
+  <Accordion title="Audit Trails">
+    **Requirement:** Maintain secure, computer-generated, time-stamped audit trails to independently
+    record the date and time of operator entries and actions.
+
+    **How Documenso complies:**
+
+    - Complete audit trail for every document action
+    - Immutable logs with timestamps and IP addresses
+    - Records of all user actions (create, view, sign, delete)
+    - Audit trails cannot be modified or deleted by users
+    - Exportable audit logs for regulatory review
+
+  </Accordion>
+  <Accordion title="Record Retention">
+    **Requirement:** Electronic records must be retained for the same period as paper records and be
+    readily retrievable.
+
+    **How Documenso complies:**
+
+    - Signed documents stored in tamper-proof format
+    - Long-term accessibility guaranteed
+    - Export capabilities for archival
+    - Backup and disaster recovery procedures
+
+  </Accordion>
+  <Accordion title="Signature Manifestations">
+    **Requirement:** Electronic signatures must include the printed name, date/time, and meaning of
+    the signature.
+
+    **How Documenso complies:**
+
+    - Signature fields display signer name
+    - Timestamps recorded for each signature
+    - Signature intent clearly indicated
+    - Audit trail provides complete signature context
+
+  </Accordion>
+  <Accordion title="User Access Controls">
+    **Requirement:** Limit system access to authorized individuals, use authority checks, and employ
+    device checks.
+
+    **How Documenso complies:**
+
+    - Role-based access control (RBAC)
+    - Multi-factor authentication (MFA) support
+    - Session management and timeout
+    - API token scoping and expiration
+    - Team-based permissions (Enterprise)
+
+  </Accordion>
+  <Accordion title="Two-Person Rule (Dual Control)">
+    **Requirement:** For critical operations, require authorization from two distinct individuals.
+
+    **How Documenso complies:**
+
+    - Sequential signing workflows
+    - Approval workflows (Enterprise)
+    - Multiple required signatures
+    - Audit trail of all authorizations
+
+  </Accordion>
+</Accordions>
+
+### Electronic Signature Requirements
+
+Under 21 CFR Part 11.50, electronic signatures must:
+
+| Requirement                  | Documenso Implementation                                  |
+| ---------------------------- | --------------------------------------------------------- |
+| **Unique to one individual** | Email-based identity, optional MFA                        |
+| **Verified identity**        | Authentication required before signing                    |
+| **Non-reusable**             | Each signature event is unique and timestamped            |
+| **Non-transferable**         | Signatures tied to authenticated user accounts            |
+
+### Part 11 Compliance Features (Enterprise)
+
+The following features are available with Enterprise licensing for 21 CFR Part 11 compliance:
+
+- **Validation documentation** - IQ/OQ/PQ documentation
+- **Enhanced audit trails** - Extended retention and reporting
+- **Advanced access controls** - Granular permissions and approval workflows
+- **Compliance templates** - Pre-configured workflows for regulated industries
+- **Signature meanings** - Customizable signature manifestations
+- **Training records** - User training and certification tracking
+
+<Callout type="info">
+  Read more about [21 CFR Part 11 with Documenso](https://documen.so/21-CFR-Part-11) or contact
+  sales for Enterprise licensing.
+</Callout>
+
+### Self-Hosted Part 11 Compliance
+
+Self-hosted deployments seeking 21 CFR Part 11 compliance should:
+
+<Tabs items={['System Validation', 'Infrastructure', 'Procedures']}>
+<Tab value="System Validation">
+
+### System Validation Requirements
+
+- Conduct IQ (Installation Qualification)
+- Perform OQ (Operational Qualification)
+- Complete PQ (Performance Qualification)
+- Document and maintain validation records
+- Re-validate after significant changes
+
+Enterprise customers receive validation documentation packages.
+
+</Tab>
+<Tab value="Infrastructure">
+
+### Infrastructure Requirements
+
+- Implement access controls and authentication
+- Enable audit logging at application and system levels
+- Configure encrypted storage for records
+- Establish backup and disaster recovery
+- Document system architecture and security controls
+
+</Tab>
+<Tab value="Procedures">
+
+### Procedural Requirements
+
+- Establish Standard Operating Procedures (SOPs)
+- Implement change control processes
+- Conduct periodic access reviews
+- Provide user training and maintain training records
+- Define record retention policies
+- Document incident response procedures
+
+</Tab>
+</Tabs>
+
+---
+
+## ISO 27001
+
+<Callout type="warn">Status: [Planned](https://github.com/documenso/backlog/issues/26)</Callout>
+
+ISO 27001 is an international standard for managing information security, specifying requirements for establishing, implementing, maintaining, and continually improving an Information Security Management System (ISMS).
+
+### What ISO 27001 Covers
+
+<Accordions type="multiple">
+  <Accordion title="Information Security Policies">
+    - Management direction and support
+    - Documented information security policies
+    - Regular policy review and updates
+  </Accordion>
+  <Accordion title="Risk Assessment & Treatment">
+    - Systematic identification of information security risks
+    - Risk assessment methodology
+    - Risk treatment plans
+    - Regular risk reviews
+  </Accordion>
+  <Accordion title="Asset Management">
+    - Inventory of information assets
+    - Asset ownership and acceptable use
+    - Information classification
+  </Accordion>
+  <Accordion title="Access Control">
+    - Access control policy
+    - User access management
+    - System and application access control
+    - Privileged access rights
+  </Accordion>
+  <Accordion title="Cryptography">
+    - Cryptographic controls policy
+    - Key management
+    - Encryption of data at rest and in transit
+  </Accordion>
+  <Accordion title="Business Continuity">
+    - Business continuity planning
+    - Disaster recovery procedures
+    - Redundancy and backup
+    - Testing and maintenance
+  </Accordion>
+</Accordions>
+
+### Current Implementation
+
+While formal ISO 27001 certification is planned, Documenso already implements many ISO 27001 controls:
+
+- Information security policies
+- Risk assessment processes
+- Access control and authentication
+- Encryption at rest and in transit
+- Incident response procedures
+- Security monitoring and logging
+- Vendor security assessments
+
+### Timeline
+
+ISO 27001 certification is targeted for 2025. Progress updates are available on the [roadmap](https://github.com/documenso/backlog/issues/26).
+
+---
+
+## HIPAA
+
+<Callout type="warn">Status: [Planned](https://github.com/documenso/backlog/issues/25)</Callout>
+
+The Health Insurance Portability and Accountability Act (HIPAA) is a U.S. law designed to protect patient health information's privacy and security and improve the healthcare system's efficiency and effectiveness.
+
+### HIPAA Applicability
+
+HIPAA applies to:
+
+- **Covered entities** - Healthcare providers, health plans, healthcare clearinghouses
+- **Business associates** - Vendors that process PHI on behalf of covered entities
+
+If you use Documenso to process Protected Health Information (PHI), Documenso acts as a business associate and must comply with HIPAA.
+
+### HIPAA Requirements for Business Associates
+
+<Accordions type="multiple">
+  <Accordion title="Privacy Rule">
+    - Protect PHI from inappropriate use and disclosure
+    - Limit use of PHI to minimum necessary
+    - Implement policies and procedures for PHI handling
+    - Provide breach notification
+  </Accordion>
+  <Accordion title="Security Rule">
+    **Administrative Safeguards:**
+
+    - Security management process
+    - Workforce security and training
+    - Access management
+    - Security incident procedures
+
+    **Physical Safeguards:**
+
+    - Facility access controls
+    - Workstation and device security
+
+    **Technical Safeguards:**
+
+    - Access controls (unique user IDs, emergency access)
+    - Audit controls and logging
+    - Integrity controls (detect tampering)
+    - Transmission security (encryption)
+
+  </Accordion>
+  <Accordion title="Breach Notification Rule">
+    - Detect and report breaches of unsecured PHI
+    - Notify covered entity within 60 days
+    - Covered entity notifies affected individuals
+    - Report breaches affecting 500+ individuals to HHS
+  </Accordion>
+</Accordions>
+
+### Business Associate Agreement (BAA)
+
+<Callout type="info">
+  When HIPAA compliance is achieved, Documenso will offer a Business Associate Agreement (BAA) for
+  customers processing PHI.
+</Callout>
+
+A BAA will include:
+
+- Permitted uses and disclosures of PHI
+- Safeguards to protect PHI
+- Breach notification obligations
+- Termination procedures
+- Subcontractor requirements
+
+### Self-Hosted HIPAA Compliance
+
+Self-hosted deployments used for PHI should implement:
+
+- Encryption at rest and in transit (TLS 1.2+)
+- Access controls and authentication (MFA recommended)
+- Audit logging of all PHI access
+- Automatic session timeout
+- Secure backup and disaster recovery
+- Documented security policies and procedures
+- Workforce training on HIPAA requirements
+- Risk assessments and mitigation
+
+### Timeline
+
+Full HIPAA compliance and BAA availability are targeted for late 2025. Track progress on [GitHub](https://github.com/documenso/backlog/issues/25).
+
+---
+
+## Other Compliance Frameworks
+
+### GDPR (General Data Protection Regulation)
+
+Documenso complies with GDPR for EU data protection. See [GDPR](/docs/compliance/gdpr) for detailed information.
+
+### PIPEDA (Canada)
+
+Documenso's privacy practices align with PIPEDA (Personal Information Protection and Electronic Documents Act) requirements for Canadian privacy law.
+
+### CCPA (California Consumer Privacy Act)
+
+Documenso supports CCPA compliance through data access, deletion, and portability features.
+
+### FedRAMP
+
+<Callout type="info">
+  Status: Not planned - FedRAMP authorization is not currently on the roadmap.
+</Callout>
+
+For U.S. government deployments, consider self-hosting Documenso in a FedRAMP-authorized environment.
+
+---
+
+## Compliance for Self-Hosted Deployments
+
+Self-hosted Documenso deployments have additional flexibility and responsibility for compliance:
+
+### Advantages
+
+- **Data residency** - Store data in your chosen jurisdiction
+- **Infrastructure control** - Choose your own security controls
+- **Customization** - Configure features to meet specific requirements
+- **Validation** - Conduct your own system validation
+- **Audit access** - Direct access to databases and logs
+
+### Responsibilities
+
+- **Infrastructure security** - Implement appropriate safeguards
+- **Configuration** - Enable security features correctly
+- **Monitoring** - Detect and respond to security incidents
+- **Updates** - Apply security patches promptly
+- **Documentation** - Maintain compliance documentation
+- **Training** - Train users on security and compliance
+
+### Compliance Resources
+
+For self-hosted compliance:
+
+- Review [Security Configuration](/docs/self-hosting/configuration/environment)
+- Implement [Audit Logging](/docs/features/audit-log)
+- Configure [Access Controls](/docs/users/settings/security)
+- Review [Signing Certificates](/docs/concepts/signing-certificates)
+
+---
+
+## Requesting Compliance Documentation
+
+For compliance-related documentation requests:
+
+### SOC 2 Reports
+
+- Visit [documen.so/trust](https://documen.so/trust)
+- Requires NDA
+
+### 21 CFR Part 11
+
+- Contact sales for Enterprise licensing
+- Validation documentation included with Enterprise
+
+### Security Questionnaires
+
+- Email: security@documenso.com
+- Standard questionnaires available
+- Custom security reviews for Enterprise customers
+
+### Data Processing Agreements
+
+- GDPR DPA available upon request
+- HIPAA BAA (when available)
+- Custom agreements for Enterprise
+
+---
+
+## Disclaimer
+
+<Callout type="warn">
+  This documentation is provided for informational purposes only and does not constitute legal or
+  compliance advice.
+</Callout>
+
+Compliance requirements vary based on:
+
+- Your jurisdiction and applicable laws
+- Industry-specific regulations
+- The type of data you process
+- Your role (controller vs processor)
+- Specific use cases and risk factors
+
+**Consult with qualified legal and compliance professionals to:**
+
+- Determine your compliance obligations
+- Assess whether Documenso meets your requirements
+- Implement appropriate policies and procedures
+- Conduct risk assessments
+- Prepare for audits and certifications
+
+---
+
+## Related
+
+- [GDPR](/docs/compliance/gdpr) - Data protection compliance
+- [E-Sign Compliance](/docs/compliance/esign) - ESIGN, UETA, eIDAS regulations
+- [Standards](/docs/compliance/standards) - Technical standards (PAdES, X.509, PDF/A)
+- [Security Policy](/docs/policies/security) - Security practices and measures
+- [Self-Hosting](/docs/self-hosting) - Deploy on your own infrastructure

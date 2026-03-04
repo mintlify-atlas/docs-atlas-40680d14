@@ -1,0 +1,340 @@
+---
+title: Pull Request Process
+description: Guidelines for creating and submitting pull requests to Documenso
+---
+
+This guide walks you through the pull request process for contributing to Documenso.
+
+## Before Creating a PR
+
+Before submitting a pull request, ensure you've completed these steps:
+
+<Steps>
+  <Step title="Search for existing PRs">
+    Check [existing PRs](https://github.com/documenso/documenso/pulls) to avoid duplicating work.
+  </Step>
+  
+  <Step title="Link to an issue">
+    Make sure your PR is related to an issue. If one doesn't exist, create one first to discuss the proposed changes.
+  </Step>
+  
+  <Step title="Test your changes">
+    Test your changes thoroughly in your local environment.
+  </Step>
+  
+  <Step title="Run the build">
+    Ensure a full production build succeeds:
+    
+    ```bash
+    npm run build
+    ```
+  </Step>
+  
+  <Step title="Run linting">
+    Fix any linting issues:
+    
+    ```bash
+    npm run lint:fix
+    ```
+  </Step>
+  
+  <Step title="Accept the CLA">
+    If you haven't already, accept the [Contributor License Agreement](https://documen.so/cla).
+  </Step>
+</Steps>
+
+## Creating a Pull Request
+
+### PR Template
+
+When you create a pull request, you'll see a template with the following sections:
+
+#### Description
+
+Describe the changes introduced by this pull request. Explain what problem it solves or what feature/fix it adds.
+
+#### Related Issue
+
+Reference the issue this PR addresses:
+
+```markdown
+Fixes #123
+```
+
+Or for issues that are addressed but not completely fixed:
+
+```markdown
+Addresses #456
+```
+
+#### Changes Made
+
+Provide a summary of the changes:
+
+```markdown
+- Added bulk signing functionality
+- Updated email templates for better mobile rendering
+- Fixed recipient order bug in signing flow
+```
+
+#### Testing Performed
+
+Describe how you tested these changes:
+
+```markdown
+- Tested bulk signing with 10+ documents
+- Verified email rendering on Gmail, Outlook, and Apple Mail
+- Tested recipient ordering with various scenarios
+- Ran unit tests for affected components
+```
+
+#### Checklist
+
+Complete this checklist before submitting:
+
+- [ ] I have tested these changes locally and they work as expected
+- [ ] I have added/updated tests that prove the effectiveness of these changes
+- [ ] I have updated the documentation to reflect these changes, if applicable
+- [ ] I have followed the project's [code style guidelines](/developers/contributing/code-style)
+- [ ] I have addressed code review feedback from the previous submission, if applicable
+
+#### Additional Notes
+
+Provide any additional context or notes for reviewers, such as:
+
+- Design decisions and rationale
+- Potential concerns or trade-offs
+- Future improvements or follow-up work
+- Breaking changes or migration notes
+
+## PR Requirements
+
+### Code Quality
+
+<AccordionGroup>
+  <Accordion title="Follow code style guidelines">
+    All code must follow the [Documenso code style guide](/developers/contributing/code-style).
+    
+    - Use TypeScript for all code
+    - Prefer `type` over `interface`
+    - Use functional components with arrow functions
+    - Never use classes
+    - Use descriptive variable names
+  </Accordion>
+  
+  <Accordion title="Write tests">
+    Add or update tests for your changes:
+    
+    - Unit tests for new functionality
+    - E2E tests for user-facing features
+    - Update existing tests if behavior changes
+    
+    Run tests with:
+    ```bash
+    npm run test:e2e
+    ```
+  </Accordion>
+  
+  <Accordion title="No linting errors">
+    Your code must pass all linting checks:
+    
+    ```bash
+    npm run lint
+    ```
+    
+    Auto-fix issues with:
+    ```bash
+    npm run lint:fix
+    ```
+  </Accordion>
+  
+  <Accordion title="Build succeeds">
+    Ensure a full production build succeeds:
+    
+    ```bash
+    npm run build
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Documentation
+
+Update documentation if your changes affect:
+
+- Public APIs
+- User-facing features
+- Configuration options
+- Development setup or workflows
+
+### Commit Messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages:
+
+```bash
+feat: add bulk document signing
+fix: resolve recipient ordering bug
+docs: update API documentation
+chore: update dependencies
+```
+
+<Note>
+  If you're using OpenCode, you can use the `/commit` command to automatically generate conventional commits.
+</Note>
+
+## PR Review Process
+
+### What to Expect
+
+<Steps>
+  <Step title="Automated checks">
+    GitHub Actions will run automated checks including:
+    - Linting
+    - Type checking
+    - Tests
+    - Build verification
+  </Step>
+  
+  <Step title="Code review">
+    A maintainer will review your code and may:
+    - Request changes
+    - Ask questions for clarification
+    - Suggest improvements
+    - Approve the PR
+  </Step>
+  
+  <Step title="Address feedback">
+    Respond to review comments and push additional commits as needed.
+  </Step>
+  
+  <Step title="Merge">
+    Once approved and all checks pass, a maintainer will merge your PR.
+  </Step>
+</Steps>
+
+### Review Timeline
+
+We aim to review PRs within:
+
+- **Small bug fixes**: 1-2 days
+- **Feature additions**: 3-5 days
+- **Large refactors**: 1-2 weeks
+
+If you haven't received a review within these timeframes, feel free to:
+
+- Comment on the PR asking for a review
+- Reach out on [Discord](https://documen.so/discord)
+- Mention `@documenso/maintainers` in a comment
+
+## Common Review Feedback
+
+### Code Style Issues
+
+**Issue**: Not following code style guidelines
+
+**Solution**: Review the [code style guide](/developers/contributing/code-style) and apply consistent patterns.
+
+### Missing Tests
+
+**Issue**: No tests for new functionality
+
+**Solution**: Add unit tests and/or E2E tests that cover your changes.
+
+### Incomplete Documentation
+
+**Issue**: Public APIs or features not documented
+
+**Solution**: Add or update documentation to explain how to use the new functionality.
+
+### Type Safety
+
+**Issue**: Using `any` or missing type definitions
+
+**Solution**: Add proper TypeScript types for all variables, parameters, and return values.
+
+### Performance Concerns
+
+**Issue**: Inefficient queries or operations
+
+**Solution**: Optimize database queries, use proper indexing, and avoid N+1 queries.
+
+## Tips for Faster Reviews
+
+<CardGroup cols={2}>
+  <Card title="Keep PRs small" icon="arrows-minimize">
+    Smaller PRs are easier to review and merge faster. Break large features into multiple PRs.
+  </Card>
+  
+  <Card title="Write clear descriptions" icon="pen">
+    Help reviewers understand your changes with clear descriptions and examples.
+  </Card>
+  
+  <Card title="Add screenshots" icon="image">
+    For UI changes, include before/after screenshots or GIFs.
+  </Card>
+  
+  <Card title="Respond promptly" icon="comments">
+    Respond to review feedback quickly to keep the momentum going.
+  </Card>
+</CardGroup>
+
+## After Your PR is Merged
+
+Once your PR is merged:
+
+1. **Delete your branch** (GitHub will prompt you)
+2. **Update your local repository**:
+   ```bash
+   git checkout main
+   git pull origin main
+   ```
+3. **Celebrate!** You've contributed to Documenso!
+
+## Handling Merge Conflicts
+
+If your PR has merge conflicts:
+
+<Steps>
+  <Step title="Update your local main branch">
+    ```bash
+    git checkout main
+    git pull origin main
+    ```
+  </Step>
+  
+  <Step title="Merge main into your branch">
+    ```bash
+    git checkout your-branch-name
+    git merge main
+    ```
+  </Step>
+  
+  <Step title="Resolve conflicts">
+    Open the conflicting files and resolve the conflicts manually.
+  </Step>
+  
+  <Step title="Commit the merge">
+    ```bash
+    git add .
+    git commit -m "Merge main and resolve conflicts"
+    ```
+  </Step>
+  
+  <Step title="Push to your branch">
+    ```bash
+    git push origin your-branch-name
+    ```
+  </Step>
+</Steps>
+
+## Need Help?
+
+If you have questions about the PR process:
+
+- Read the [Contributing Overview](/developers/contributing/overview)
+- Join the [Discord community](https://documen.so/discord)
+- Comment on your PR with questions
+- Check [existing PRs](https://github.com/documenso/documenso/pulls) for examples
+
+<Card title="View PR Template" icon="github" href="https://github.com/documenso/documenso/blob/main/.github/PULL_REQUEST_TEMPLATE.md">
+  See the full pull request template on GitHub
+</Card>

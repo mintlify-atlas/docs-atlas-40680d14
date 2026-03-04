@@ -1,0 +1,117 @@
+---
+title: Developer Platform Overview
+description: Build powerful document signing workflows with the Documenso API
+---
+
+Documenso provides a comprehensive REST API that enables you to programmatically create, manage, and send documents for signing. Our API is designed to integrate seamlessly into your application's workflow.
+
+## API Versions
+
+Documenso offers two API versions:
+
+<CardGroup cols={2}>
+  <Card title="API v2" icon="star" color="#00D9A1">
+    **Current and recommended**. Built with tRPC and OpenAPI. Full-featured with ongoing development and support.
+  </Card>
+  
+  <Card title="API v1" icon="warning" color="#FFA500">
+    **Deprecated**. Still functional and supported, but all new features are v2 only. Migration to v2 is recommended.
+  </Card>
+</CardGroup>
+
+## Base URLs
+
+<CodeGroup>
+```text Production
+https://app.documenso.com/api/v2
+```
+
+```text Self-Hosted
+https://your-domain.com/api/v2
+```
+</CodeGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="Document Management">
+    - Create and upload documents programmatically
+    - Add recipients with customizable roles (signer, approver, viewer, etc.)
+    - Place and configure signature fields with pixel-perfect positioning
+    - Send documents for signing via email or retrieve signing URLs
+    - Download completed documents with audit certificates
+  </Accordion>
+
+  <Accordion title="Templates">
+    - Generate documents from reusable templates
+    - Prefill form fields with dynamic data
+    - Override template settings per document
+    - Manage template recipients and field configurations
+  </Accordion>
+
+  <Accordion title="Advanced Features">
+    - Sequential or parallel signing workflows
+    - Custom redirect URLs after signing
+    - Multi-language support for 20+ languages
+    - Timezone and date format customization
+    - Document access and action authentication (Enterprise)
+    - Envelope attachments for supporting documents
+  </Accordion>
+
+  <Accordion title="Webhooks">
+    - Real-time notifications for document events
+    - Signature completion, rejection, and expiration events
+    - Zapier integration for no-code workflows
+    - Custom webhook endpoints with signature verification
+  </Accordion>
+</AccordionGroup>
+
+## API Architecture
+
+The Documenso API follows RESTful principles:
+
+- **Authentication**: API tokens passed via `Authorization` header
+- **Rate Limiting**: 100 requests per minute per token (distributed)
+- **Response Format**: JSON with consistent error structures
+- **HTTP Methods**: Standard GET, POST, PATCH, DELETE operations
+- **Error Handling**: Structured error codes with descriptive messages
+
+## Common Use Cases
+
+<CardGroup cols={2}>
+  <Card title="HR & Onboarding" icon="user-tie">
+    Automate employee document signing for offer letters, NDAs, and contracts during onboarding workflows.
+  </Card>
+  
+  <Card title="Sales Proposals" icon="handshake">
+    Send customized proposals and contracts directly from your CRM with automatic field population.
+  </Card>
+  
+  <Card title="Legal Workflows" icon="scale-balanced">
+    Integrate document signing into case management systems with audit trails and compliance features.
+  </Card>
+  
+  <Card title="Real Estate" icon="house">
+    Streamline property transactions with multi-party signing and sequential approval workflows.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Authentication" icon="key" href="/developers/getting-started/authentication">
+    Learn how to authenticate your API requests
+  </Card>
+  
+  <Card title="API Tokens" icon="coins" href="/developers/getting-started/api-tokens">
+    Create and manage your API tokens
+  </Card>
+  
+  <Card title="Rate Limits" icon="gauge" href="/developers/getting-started/rate-limits">
+    Understand rate limiting and quotas
+  </Card>
+</CardGroup>
+
+<Card title="API Reference" icon="book" href="https://app.documenso.com/api/v2/openapi.json">
+  View the complete OpenAPI specification for all available endpoints
+</Card>

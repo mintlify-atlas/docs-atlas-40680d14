@@ -1,0 +1,212 @@
+---
+title: Self-Hosting Overview
+description: Learn how to self-host Documenso on your own infrastructure
+---
+
+Documenso is designed to be self-hosted, giving you full control over your document signing infrastructure. This guide will help you understand the requirements and options for deploying Documenso on your own servers.
+
+## Why Self-Host?
+
+Self-hosting Documenso provides several advantages:
+
+- **Data sovereignty**: Keep all your documents and signatures on your own infrastructure
+- **Full control**: Customize and configure Documenso to meet your specific needs
+- **Privacy**: No third-party access to your sensitive documents
+- **Cost savings**: Avoid per-user or per-document pricing for larger deployments
+- **Compliance**: Meet regulatory requirements for data residency
+
+## System Requirements
+
+Before deploying Documenso, ensure your system meets these minimum requirements:
+
+### Minimum Requirements
+
+- **CPU**: 2 cores
+- **RAM**: 4GB minimum (8GB recommended for production)
+- **Storage**: 20GB minimum (depends on document volume)
+- **Node.js**: v22.0.0 or higher
+- **Database**: PostgreSQL 15 or higher
+
+### Required Services
+
+<CardGroup cols={2}>
+  <Card title="PostgreSQL Database" icon="database">
+    A PostgreSQL database (v15+) is required for storing application data, user accounts, and document metadata.
+  </Card>
+  <Card title="SMTP Server" icon="envelope">
+    An SMTP server is required for sending email notifications to document signers and recipients.
+  </Card>
+</CardGroup>
+
+### Optional Services
+
+<CardGroup cols={2}>
+  <Card title="S3-Compatible Storage" icon="box">
+    Use S3 or compatible storage (MinIO, DigitalOcean Spaces) for document storage instead of the database.
+  </Card>
+  <Card title="OAuth Providers" icon="key">
+    Configure Google, Microsoft, or OIDC providers for single sign-on authentication.
+  </Card>
+</CardGroup>
+
+## Deployment Options
+
+Documenso can be deployed in several ways depending on your infrastructure and expertise:
+
+<CardGroup cols={2}>
+  <Card title="Docker Compose" icon="docker" href="/self-hosting/getting-started/docker">
+    Fastest way to get started with a complete production-ready stack including database.
+  </Card>
+  <Card title="Manual Installation" icon="terminal" href="/self-hosting/getting-started/manual">
+    Build and deploy from source for maximum control and customization options.
+  </Card>
+  <Card title="Railway" icon="train" href="/self-hosting/getting-started/railway">
+    One-click deployment to Railway with automatic provisioning of database and services.
+  </Card>
+  <Card title="Render" icon="cloud" href="/self-hosting/getting-started/render">
+    Deploy to Render with automatic builds and managed PostgreSQL database.
+  </Card>
+</CardGroup>
+
+## Core Environment Variables
+
+All deployment methods require configuring essential environment variables:
+
+### Required Variables
+
+<ResponseField name="NEXTAUTH_SECRET" type="string" required>
+  Secret key for NextAuth.js encryption. Generate with `openssl rand -hex 32`.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_KEY" type="string" required>
+  Primary encryption key (minimum 32 characters). Generate with `openssl rand -hex 32`.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY" type="string" required>
+  Secondary encryption key (minimum 32 characters). Generate with `openssl rand -hex 32`.
+</ResponseField>
+
+<ResponseField name="NEXT_PUBLIC_WEBAPP_URL" type="string" required>
+  Public URL where your Documenso instance will be accessible (e.g., `https://documenso.example.com`).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_DATABASE_URL" type="string" required>
+  PostgreSQL connection string with connection pooling.
+  
+  Example: `postgresql://user:password@localhost:5432/documenso`
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_DIRECT_DATABASE_URL" type="string" required>
+  PostgreSQL connection string for migrations (without connection pooling).
+  
+  Usually the same as `NEXT_PRIVATE_DATABASE_URL` for self-hosted deployments.
+</ResponseField>
+
+### SMTP Configuration
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_NAME" type="string" required>
+  Sender name for outgoing emails (e.g., "Documenso").
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_ADDRESS" type="string" required>
+  Sender email address (e.g., "noreply@example.com").
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_HOST" type="string">
+  SMTP server hostname (required for `smtp-auth` transport).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PORT" type="number">
+  SMTP server port (required for `smtp-auth` transport).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_USERNAME" type="string">
+  SMTP authentication username.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PASSWORD" type="string">
+  SMTP authentication password.
+</ResponseField>
+
+### Signing Certificate
+
+<Warning>
+  A signing certificate is **required** for creating legally valid digital signatures on documents.
+</Warning>
+
+<ResponseField name="NEXT_PRIVATE_SIGNING_PASSPHRASE" type="string">
+  Password for the signing certificate file.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH" type="string">
+  Path to the `.p12` certificate file. Defaults to `/opt/documenso/cert.p12`.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS" type="string">
+  Base64-encoded certificate contents (alternative to file path).
+</ResponseField>
+
+See the specific deployment guides for instructions on generating or configuring signing certificates.
+
+## Security Considerations
+
+<Warning>
+  **Never commit secrets to version control**. Always use environment variables or secret management tools.
+</Warning>
+
+### Best Practices
+
+1. **Use strong random secrets**: Generate all secrets using `openssl rand -hex 32` or similar cryptographically secure methods
+2. **Enable HTTPS**: Always use HTTPS in production with valid SSL certificates
+3. **Secure your database**: Use strong passwords and restrict database access to your application only
+4. **Regular backups**: Implement automated backups for your database and signing certificates
+5. **Keep updated**: Regularly update Documenso to get the latest security patches
+6. **Restrict signup**: Consider setting `NEXT_PUBLIC_DISABLE_SIGNUP=true` and manually create user accounts
+
+## Storage Options
+
+By default, Documenso stores documents in the PostgreSQL database. For production deployments with many documents, consider using S3-compatible storage:
+
+```bash
+NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
+NEXT_PRIVATE_UPLOAD_ENDPOINT=https://s3.amazonaws.com
+NEXT_PRIVATE_UPLOAD_REGION=us-east-1
+NEXT_PRIVATE_UPLOAD_BUCKET=documenso-documents
+NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID=your-access-key
+NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY=your-secret-key
+```
+
+Supported providers:
+- Amazon S3
+- MinIO
+- DigitalOcean Spaces
+- Backblaze B2
+- Any S3-compatible storage
+
+## Next Steps
+
+Choose your preferred deployment method and follow the detailed guide:
+
+<CardGroup cols={2}>
+  <Card title="Docker Deployment" icon="docker" href="/self-hosting/getting-started/docker">
+    Get started with Docker Compose in minutes
+  </Card>
+  <Card title="Manual Installation" icon="code" href="/self-hosting/getting-started/manual">
+    Build from source for custom deployments
+  </Card>
+  <Card title="Railway Deployment" icon="train" href="/self-hosting/getting-started/railway">
+    One-click deploy to Railway
+  </Card>
+  <Card title="Render Deployment" icon="cloud" href="/self-hosting/getting-started/render">
+    Deploy to Render platform
+  </Card>
+</CardGroup>
+
+## Need Help?
+
+If you encounter issues during deployment:
+
+- Check the [Troubleshooting Guide](/troubleshooting)
+- Join the [Discord Community](https://documen.so/discord)
+- Review [GitHub Issues](https://github.com/documenso/documenso/issues)
+- Read the [full .env.example](https://github.com/documenso/documenso/blob/main/.env.example) for all configuration options

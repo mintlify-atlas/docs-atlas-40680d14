@@ -1,0 +1,364 @@
+---
+title: "Webhook Setup"
+description: "Configure webhook endpoints to receive event notifications"
+icon: "wrench"
+---
+
+Set up webhook endpoints to receive real-time notifications about document events in your Documenso workspace.
+
+## Prerequisites
+
+- A publicly accessible HTTPS endpoint to receive webhook requests
+- Team owner or admin role in Documenso
+- Access to the team settings page
+
+## Creating a webhook
+
+<Steps>
+  <Step title="Navigate to team settings">
+    Go to your team settings and select the **Webhooks** tab.
+
+    <img src="/webhook-images/webhooks-main-page.webp" alt="Webhooks settings page" />
+  </Step>
+
+  <Step title="Create a new webhook">
+    Click **Create Webhook** to open the webhook configuration dialog.
+
+    <img src="/webhook-images/create-webhook-dialog.webp" alt="Create webhook dialog" />
+  </Step>
+
+  <Step title="Configure webhook settings">
+    Fill in the webhook configuration:
+
+    - **Webhook URL**: Your endpoint URL (must be publicly accessible)
+    - **Secret**: Optional shared secret for signature verification
+    - **Event Triggers**: Select which events to subscribe to
+    - **Enabled**: Toggle to enable/disable the webhook
+
+    Example configuration:
+    ```json
+    {
+      "webhookUrl": "https://your-app.com/webhooks/documenso",
+      "secret": "your-secret-key",
+      "eventTriggers": [
+        "DOCUMENT_SIGNED",
+        "DOCUMENT_COMPLETED"
+      ],
+      "enabled": true
+    }
+    ```
+  </Step>
+
+  <Step title="Test your webhook">
+    After creating the webhook, use the **Test** button to send a sample payload.
+
+    <img src="/webhook-images/webhook-test-trigger.webp" alt="Test webhook trigger" />
+
+    This helps verify your endpoint is configured correctly before real events occur.
+  </Step>
+</Steps>
+
+## Webhook endpoint requirements
+
+Your webhook endpoint must:
+
+- Accept POST requests with JSON payload
+- Return a 2xx status code for successful delivery
+- Respond within 30 seconds
+- Handle duplicate deliveries (implement idempotency)
+
+<Warning>
+  Endpoints that consistently fail or timeout may be automatically disabled to prevent performance issues.
+</Warning>
+
+## Example endpoint implementation
+
+<CodeGroup>
+```javascript Node.js / Express
+const express = require('express');
+const app = express();
+
+app.post('/webhooks/documenso', express.json(), async (req, res) => {
+  const { event, payload, createdAt } = req.body;
+  const secret = req.headers['x-documenso-secret'];
+
+  // Verify secret (see Security page for full implementation)
+  if (secret !== process.env.DOCUMENSO_WEBHOOK_SECRET) {
+    return res.status(401).json({ error: 'Invalid secret' });
+  }
+
+  // Process the webhook event
+  console.log(`Received ${event} event for document ${payload.id}`);
+
+  try {
+    // Handle different event types
+    switch (event) {
+      case 'DOCUMENT_COMPLETED':
+        await handleDocumentCompleted(payload);
+        break;
+      case 'DOCUMENT_SIGNED':
+        await handleDocumentSigned(payload);
+        break;
+      default:
+        console.log(`Unhandled event type: ${event}`);
+    }
+
+    // Always return 200 for successful processing
+    res.status(200).json({ received: true });
+  } catch (error) {
+    console.error('Webhook processing error:', error);
+    res.status(500).json({ error: 'Processing failed' });
+  }
+});
+
+app.listen(3000);
+```
+
+```python Python / Flask
+from flask import Flask, request, jsonify
+import os
+
+app = Flask(__name__)
+
+@app.route('/webhooks/documenso', methods=['POST'])
+def handle_webhook():
+    data = request.get_json()
+    secret = request.headers.get('X-Documenso-Secret')
+    
+    # Verify secret
+    if secret != os.getenv('DOCUMENSO_WEBHOOK_SECRET'):
+        return jsonify({'error': 'Invalid secret'}), 401
+    
+    event = data.get('event')
+    payload = data.get('payload')
+    
+    print(f"Received {event} event for document {payload['id']}")
+    
+    try:
+        # Handle different event types
+        if event == 'DOCUMENT_COMPLETED':
+            handle_document_completed(payload)
+        elif event == 'DOCUMENT_SIGNED':
+            handle_document_signed(payload)
+        else:
+            print(f"Unhandled event type: {event}")
+        
+        return jsonify({'received': True}), 200
+    except Exception as e:
+        print(f"Webhook processing error: {e}")
+        return jsonify({'error': 'Processing failed'}), 500
+
+if __name__ == '__main__':
+    app.run(port=3000)
+```
+
+```go Go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "log"
+    "net/http"
+    "os"
+)
+
+type WebhookPayload struct {
+    Event     string          `json:"event"`
+    Payload   json.RawMessage `json:"payload"`
+    CreatedAt string          `json:"createdAt"`
+    WebhookEndpoint string   `json:"webhookEndpoint"`
+}
+
+func handleWebhook(w http.ResponseWriter, r *http.Request) {
+    if r.Method != http.MethodPost {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
+    
+    // Verify secret
+    secret := r.Header.Get("X-Documenso-Secret")
+    if secret != os.Getenv("DOCUMENSO_WEBHOOK_SECRET") {
+        http.Error(w, "Invalid secret", http.StatusUnauthorized)
+        return
+    }
+    
+    var webhook WebhookPayload
+    if err := json.NewDecoder(r.Body).Decode(&webhook); err != nil {
+        http.Error(w, "Invalid payload", http.StatusBadRequest)
+        return
+    }
+    
+    fmt.Printf("Received %s event\n", webhook.Event)
+    
+    // Process event
+    switch webhook.Event {
+    case "DOCUMENT_COMPLETED":
+        // Handle document completed
+    case "DOCUMENT_SIGNED":
+        // Handle document signed
+    default:
+        fmt.Printf("Unhandled event type: %s\n", webhook.Event)
+    }
+    
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(map[string]bool{"received": true})
+}
+
+func main() {
+    http.HandleFunc("/webhooks/documenso", handleWebhook)
+    log.Fatal(http.ListenAndServe(":3000", nil))
+}
+```
+</CodeGroup>
+
+## Managing webhooks
+
+### View webhook details
+
+Click on any webhook to view its configuration, event history, and recent calls.
+
+<img src="/webhook-images/webhook-detail-page.webp" alt="Webhook detail page" />
+
+### View webhook call logs
+
+Each webhook call is logged with:
+
+- Request timestamp
+- Event type
+- HTTP status code
+- Response body and headers
+- Request payload
+
+<img src="/webhook-images/webhook-run-page.webp" alt="Webhook call logs" />
+
+<Tip>
+  Use webhook logs to debug delivery issues and inspect the exact payload sent for each event.
+</Tip>
+
+### Manually retry webhooks
+
+If a webhook delivery fails, you can manually retry it from the webhook call details page. This resends the exact same payload to your endpoint.
+
+### Edit webhook configuration
+
+You can update webhook settings at any time:
+
+- Change the webhook URL
+- Update the secret
+- Add or remove event subscriptions
+- Enable or disable the webhook
+
+### Delete a webhook
+
+Deleting a webhook immediately stops all event deliveries. This action cannot be undone.
+
+## Testing webhooks locally
+
+<Tip>
+  For local development, use tools like [ngrok](https://ngrok.com) or [localtunnel](https://localtunnel.github.io/www/) to expose your local server to the internet.
+</Tip>
+
+<Steps>
+  <Step title="Start your local server">
+    Run your webhook endpoint locally:
+    ```bash
+    node server.js
+    # or
+    python app.py
+    ```
+  </Step>
+
+  <Step title="Expose your local server">
+    Use ngrok to create a public URL:
+    ```bash
+    ngrok http 3000
+    ```
+    
+    Copy the HTTPS forwarding URL (e.g., `https://abc123.ngrok.io`).
+  </Step>
+
+  <Step title="Configure webhook in Documenso">
+    Use the ngrok URL as your webhook URL:
+    ```
+    https://abc123.ngrok.io/webhooks/documenso
+    ```
+  </Step>
+
+  <Step title="Test the webhook">
+    Trigger events in Documenso or use the test button to verify your local endpoint receives webhooks.
+  </Step>
+</Steps>
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Return 200 quickly">
+    Respond with a 200 status code as soon as you receive the webhook. Process the event asynchronously to avoid timeouts.
+    
+    ```javascript
+    app.post('/webhooks/documenso', async (req, res) => {
+      // Immediately acknowledge receipt
+      res.status(200).json({ received: true });
+      
+      // Process asynchronously
+      processWebhookAsync(req.body).catch(console.error);
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Implement idempotency">
+    Store processed webhook IDs to avoid processing the same event twice:
+    
+    ```javascript
+    const processedWebhooks = new Set();
+    
+    app.post('/webhooks/documenso', async (req, res) => {
+      const webhookId = req.body.payload.id + req.body.createdAt;
+      
+      if (processedWebhooks.has(webhookId)) {
+        return res.status(200).json({ received: true, duplicate: true });
+      }
+      
+      processedWebhooks.add(webhookId);
+      // Process webhook...
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Log everything">
+    Keep detailed logs of webhook receipts and processing for debugging:
+    
+    ```javascript
+    console.log({
+      timestamp: new Date().toISOString(),
+      event: req.body.event,
+      documentId: req.body.payload.id,
+      status: 'received'
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Use environment variables for secrets">
+    Never hardcode webhook secrets in your code:
+    
+    ```javascript
+    const WEBHOOK_SECRET = process.env.DOCUMENSO_WEBHOOK_SECRET;
+    
+    if (!WEBHOOK_SECRET) {
+      throw new Error('DOCUMENSO_WEBHOOK_SECRET not configured');
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Event reference" icon="list" href="/developers/webhooks/events">
+    Explore all available events and their payloads
+  </Card>
+  <Card title="Security" icon="shield" href="/developers/webhooks/security">
+    Implement webhook signature verification
+  </Card>
+</CardGroup>

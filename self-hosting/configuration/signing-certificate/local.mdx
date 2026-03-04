@@ -1,0 +1,267 @@
+---
+title: Local Certificate Signing
+description: Configure file-based PDF signing with .p12 certificates
+---
+
+Local signing uses a .p12 (PKCS#12) certificate file to sign PDF documents. This is the simplest method to get started and works well for most deployments.
+
+## Prerequisites
+
+You'll need a .p12 certificate file. You can either:
+
+- Use your own certificate from a Certificate Authority
+- Generate a self-signed certificate for testing/development
+
+## Generating a Self-Signed Certificate
+
+For development or testing, you can create a self-signed certificate using OpenSSL:
+
+```bash
+# Generate a private key and certificate
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
+
+# Convert to .p12 format (you'll be prompted for a passphrase)
+openssl pkcs12 -export -out certificate.p12 -inkey key.pem -in cert.pem
+```
+
+When prompted, enter:
+- **Common Name (CN)**: Your organization or app name (e.g., "Documenso")
+- **Export Password**: A strong passphrase (you'll need this for configuration)
+
+<Warning>
+  Self-signed certificates work but won't show as "trusted" in PDF viewers. For production, consider purchasing a certificate from a trusted CA like DigiCert or GlobalSign.
+</Warning>
+
+## Configuration Methods
+
+Documenso supports two ways to provide the certificate:
+
+1. **File path** - Store the .p12 file on disk
+2. **Base64-encoded** - Store the certificate as an environment variable (recommended for containers)
+
+### Method 1: File Path
+
+Place your .p12 file somewhere accessible to the application:
+
+```bash
+# Signing configuration
+NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/path/to/certificate.p12"
+NEXT_PRIVATE_SIGNING_PASSPHRASE="your-certificate-passphrase"
+```
+
+**Example with Docker:**
+
+```bash
+# Mount the certificate file
+docker run -d \
+  -v /host/path/to/certificate.p12:/app/certificate.p12 \
+  -e NEXT_PRIVATE_SIGNING_TRANSPORT="local" \
+  -e NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/app/certificate.p12" \
+  -e NEXT_PRIVATE_SIGNING_PASSPHRASE="your-passphrase" \
+  documenso/documenso
+```
+
+### Method 2: Base64-Encoded (Recommended for Containers)
+
+Convert your .p12 file to base64 and store it as an environment variable:
+
+```bash
+# Convert certificate to base64
+base64 -i certificate.p12 | tr -d '\n' > certificate.base64.txt
+
+# Or on macOS:
+base64 -i certificate.p12 | pbcopy
+```
+
+Then configure:
+
+```bash
+NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS="MIIKPAIBAzCCCgYGCSqGSIb3DQEHA..."
+NEXT_PRIVATE_SIGNING_PASSPHRASE="your-certificate-passphrase"
+```
+
+<Tip>
+  The base64 method is ideal for serverless environments (Vercel, AWS Lambda) and container platforms where mounting files is inconvenient.
+</Tip>
+
+## Environment Variables Reference
+
+<ParamField path="NEXT_PRIVATE_SIGNING_TRANSPORT" type="string" required>
+  Set to `"local"` to use file-based signing.
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH" type="string">
+  Path to the .p12 certificate file. Use this OR `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS`.
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/app/certs/certificate.p12"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS" type="string">
+  Base64-encoded contents of the .p12 file. Use this OR `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH`.
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS="MIIKPAIBAzCCC..."
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SIGNING_PASSPHRASE" type="string">
+  Passphrase for the .p12 certificate. Leave empty if the certificate has no password.
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_PASSPHRASE="my-secure-passphrase"
+  ```
+</ParamField>
+
+## Complete Configuration Example
+
+<Tabs>
+  <Tab title="File Path">
+    ```bash .env
+    # Signing configuration
+    NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+    NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/app/certs/certificate.p12"
+    NEXT_PRIVATE_SIGNING_PASSPHRASE="your-passphrase"
+    
+    # Optional: Add timestamp authorities for LTV
+    NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY="http://timestamp.digicert.com,http://timestamp.globalsign.com/tsa/r6advanced1"
+    
+    # Optional: Customize contact info
+    NEXT_PUBLIC_SIGNING_CONTACT_INFO="support@example.com"
+    ```
+  </Tab>
+  
+  <Tab title="Base64-Encoded">
+    ```bash .env
+    # Signing configuration
+    NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+    NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS="MIIKPAIBAzCCCgYGCSqGSIb3DQEHAaCCCfcEggn..."
+    NEXT_PRIVATE_SIGNING_PASSPHRASE="your-passphrase"
+    
+    # Optional: Add timestamp authorities for LTV
+    NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY="http://timestamp.digicert.com"
+    
+    # Optional: Customize contact info
+    NEXT_PUBLIC_SIGNING_CONTACT_INFO="support@example.com"
+    ```
+  </Tab>
+  
+  <Tab title="Docker Compose">
+    ```yaml docker-compose.yml
+    version: '3.8'
+    services:
+      documenso:
+        image: documenso/documenso:latest
+        environment:
+          NEXT_PRIVATE_SIGNING_TRANSPORT: local
+          NEXT_PRIVATE_SIGNING_PASSPHRASE: your-passphrase
+          # Use file path
+          NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: /app/certs/certificate.p12
+          # Or use base64 contents
+          # NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS: MIIKPAIBAzCCC...
+        volumes:
+          - ./certificate.p12:/app/certs/certificate.p12:ro
+    ```
+  </Tab>
+</Tabs>
+
+## Development Mode
+
+In non-production environments, if no certificate is configured, Documenso will automatically use an example certificate located at `./example/cert.p12`.
+
+<Warning>
+  The example certificate is only for development. Always configure your own certificate for production deployments.
+</Warning>
+
+## Security Best Practices
+
+<Steps>
+  <Step title="Secure the Certificate File">
+    Set restrictive file permissions on the .p12 file:
+    
+    ```bash
+    chmod 600 certificate.p12
+    chown app-user:app-group certificate.p12
+    ```
+  </Step>
+  
+  <Step title="Use Strong Passphrases">
+    Always protect your .p12 file with a strong passphrase (minimum 16 characters).
+  </Step>
+  
+  <Step title="Store Secrets Securely">
+    Never commit certificates or passphrases to version control. Use:
+    - Environment variables
+    - Secret management services (AWS Secrets Manager, HashiCorp Vault)
+    - Encrypted configuration files
+  </Step>
+  
+  <Step title="Rotate Certificates Regularly">
+    Replace certificates before they expire. Most CAs issue certificates valid for 1-2 years.
+  </Step>
+  
+  <Step title="Monitor Certificate Expiration">
+    Set up alerts to notify you before certificate expiration.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### "No certificate found for local signing"
+
+**Cause:** Neither `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH` nor `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS` is set.
+
+**Solution:** Provide the certificate using one of the two methods above.
+
+### "Failed to load certificate"
+
+**Possible causes:**
+- Incorrect passphrase
+- Corrupted .p12 file
+- Invalid base64 encoding
+
+**Solution:** Verify the passphrase and re-encode the certificate:
+
+```bash
+# Test the certificate with OpenSSL
+openssl pkcs12 -info -in certificate.p12 -noout
+
+# Re-encode to base64
+base64 -i certificate.p12 | tr -d '\n'
+```
+
+### "Signature not trusted" in PDF viewer
+
+**Cause:** Self-signed certificate or certificate not in Adobe Approved Trust List (AATL).
+
+**Solution:** This is expected behavior for self-signed certificates. To show as "trusted":
+- Purchase a certificate from an AATL-approved CA (DigiCert, GlobalSign, etc.)
+- Or users can manually trust your certificate in their PDF viewer
+
+## Migrating to Google Cloud KMS
+
+If you need enhanced security later, you can migrate from local signing to Google Cloud KMS without changing your documents:
+
+1. Set up Google Cloud KMS (see [Google Cloud KMS Setup](/self-hosting/configuration/signing-certificate/google-cloud))
+2. Update your environment variables to use `gcloud-hsm` transport
+3. Restart your application
+
+All new signatures will use the KMS key, while existing signatures remain valid.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Environment Variables" icon="gear" href="/self-hosting/configuration/environment-variables">
+    View all configuration options
+  </Card>
+  <Card title="Google Cloud KMS" icon="cloud" href="/self-hosting/configuration/signing-certificate/google-cloud">
+    Upgrade to hardware-secured signing
+  </Card>
+</CardGroup>

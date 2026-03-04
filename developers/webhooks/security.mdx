@@ -1,0 +1,568 @@
+---
+title: "Webhook Security"
+description: "Verify webhook authenticity using signature validation"
+icon: "shield"
+---
+
+Webhook security ensures that HTTP requests to your endpoint actually originate from Documenso and haven't been tampered with.
+
+## How Documenso secures webhooks
+
+Documenso includes a secret verification mechanism:
+
+1. You configure a **secret** when creating a webhook
+2. Documenso includes this secret in the `X-Documenso-Secret` header
+3. Your endpoint verifies the secret matches your stored value
+4. Requests with invalid or missing secrets are rejected
+
+<Warning>
+  Always verify the webhook secret before processing events. Unverified webhooks could be spoofed by attackers.
+</Warning>
+
+## Setting up webhook secrets
+
+When creating a webhook, include a strong secret:
+
+```javascript
+const webhook = await createWebhook({
+  webhookUrl: 'https://your-app.com/webhooks/documenso',
+  secret: 'your-strong-random-secret-here',
+  eventTriggers: ['DOCUMENT_COMPLETED'],
+  enabled: true
+});
+```
+
+<Tip>
+  Generate cryptographically secure secrets:
+  
+  ```bash
+  # Node.js
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  
+  # Python
+  python -c "import secrets; print(secrets.token_hex(32))"
+  
+  # OpenSSL
+  openssl rand -hex 32
+  ```
+</Tip>
+
+## Webhook request headers
+
+Every webhook request from Documenso includes:
+
+```http
+POST /webhooks/documenso HTTP/1.1
+Host: your-app.com
+Content-Type: application/json
+X-Documenso-Secret: your-secret-key
+User-Agent: Documenso-Webhooks
+
+{...webhook payload...}
+```
+
+The `X-Documenso-Secret` header contains the secret you configured.
+
+## Verifying webhook requests
+
+Implement secret verification in your webhook endpoint:
+
+<CodeGroup>
+```javascript Node.js / Express
+const express = require('express');
+const crypto = require('crypto');
+const app = express();
+
+// Store your webhook secret securely
+const WEBHOOK_SECRET = process.env.DOCUMENSO_WEBHOOK_SECRET;
+
+if (!WEBHOOK_SECRET) {
+  throw new Error('DOCUMENSO_WEBHOOK_SECRET environment variable is required');
+}
+
+app.post('/webhooks/documenso', express.json(), (req, res) => {
+  // Extract the secret from headers
+  const receivedSecret = req.headers['x-documenso-secret'];
+  
+  // Verify the secret
+  if (!receivedSecret || receivedSecret !== WEBHOOK_SECRET) {
+    console.error('Invalid webhook secret');
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  
+  // Secret is valid, process the webhook
+  const { event, payload } = req.body;
+  console.log(`Verified webhook: ${event} for document ${payload.id}`);
+  
+  // Process the event...
+  
+  res.status(200).json({ received: true });
+});
+
+app.listen(3000, () => {
+  console.log('Webhook server listening on port 3000');
+});
+```
+
+```python Python / Flask
+from flask import Flask, request, jsonify
+import os
+import hmac
+import hashlib
+
+app = Flask(__name__)
+
+# Store your webhook secret securely
+WEBHOOK_SECRET = os.getenv('DOCUMENSO_WEBHOOK_SECRET')
+
+if not WEBHOOK_SECRET:
+    raise ValueError('DOCUMENSO_WEBHOOK_SECRET environment variable is required')
+
+@app.route('/webhooks/documenso', methods=['POST'])
+def handle_webhook():
+    # Extract the secret from headers
+    received_secret = request.headers.get('X-Documenso-Secret')
+    
+    # Verify the secret
+    if not received_secret or received_secret != WEBHOOK_SECRET:
+        print('Invalid webhook secret')
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    # Secret is valid, process the webhook
+    data = request.get_json()
+    event = data.get('event')
+    payload = data.get('payload')
+    
+    print(f"Verified webhook: {event} for document {payload['id']}")
+    
+    # Process the event...
+    
+    return jsonify({'received': True}), 200
+
+if __name__ == '__main__':
+    app.run(port=3000)
+```
+
+```go Go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "log"
+    "net/http"
+    "os"
+)
+
+var webhookSecret string
+
+func init() {
+    webhookSecret = os.Getenv("DOCUMENSO_WEBHOOK_SECRET")
+    if webhookSecret == "" {
+        log.Fatal("DOCUMENSO_WEBHOOK_SECRET environment variable is required")
+    }
+}
+
+type WebhookPayload struct {
+    Event   string          `json:"event"`
+    Payload json.RawMessage `json:"payload"`
+}
+
+func handleWebhook(w http.ResponseWriter, r *http.Request) {
+    // Extract the secret from headers
+    receivedSecret := r.Header.Get("X-Documenso-Secret")
+    
+    // Verify the secret
+    if receivedSecret == "" || receivedSecret != webhookSecret {
+        log.Println("Invalid webhook secret")
+        http.Error(w, "Unauthorized", http.StatusUnauthorized)
+        return
+    }
+    
+    // Secret is valid, process the webhook
+    var webhook WebhookPayload
+    if err := json.NewDecoder(r.Body).Decode(&webhook); err != nil {
+        http.Error(w, "Invalid payload", http.StatusBadRequest)
+        return
+    }
+    
+    fmt.Printf("Verified webhook: %s\n", webhook.Event)
+    
+    // Process the event...
+    
+    w.WriteHeader(http.StatusOK)
+    json.NewEncoder(w).Encode(map[string]bool{"received": true})
+}
+
+func main() {
+    http.HandleFunc("/webhooks/documenso", handleWebhook)
+    log.Println("Webhook server listening on port 3000")
+    log.Fatal(http.ListenAndServe(":3000", nil))
+}
+```
+
+```php PHP
+<?php
+// Store your webhook secret securely
+$webhookSecret = getenv('DOCUMENSO_WEBHOOK_SECRET');
+
+if (!$webhookSecret) {
+    throw new Exception('DOCUMENSO_WEBHOOK_SECRET environment variable is required');
+}
+
+// Extract the secret from headers
+$receivedSecret = $_SERVER['HTTP_X_DOCUMENSO_SECRET'] ?? '';
+
+// Verify the secret
+if (empty($receivedSecret) || !hash_equals($webhookSecret, $receivedSecret)) {
+    error_log('Invalid webhook secret');
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
+// Secret is valid, process the webhook
+$input = file_get_contents('php://input');
+$data = json_decode($input, true);
+
+$event = $data['event'];
+$payload = $data['payload'];
+
+error_log("Verified webhook: {$event} for document {$payload['id']}");
+
+// Process the event...
+
+http_response_code(200);
+echo json_encode(['received' => true]);
+```
+</CodeGroup>
+
+## Constant-time comparison
+
+When comparing secrets, use constant-time comparison to prevent timing attacks:
+
+<CodeGroup>
+```javascript Node.js
+const crypto = require('crypto');
+
+function verifySecret(receivedSecret, expectedSecret) {
+  // Convert strings to buffers for constant-time comparison
+  const receivedBuffer = Buffer.from(receivedSecret || '', 'utf8');
+  const expectedBuffer = Buffer.from(expectedSecret, 'utf8');
+  
+  // Ensure both buffers are the same length
+  if (receivedBuffer.length !== expectedBuffer.length) {
+    return false;
+  }
+  
+  // Use crypto.timingSafeEqual for constant-time comparison
+  return crypto.timingSafeEqual(receivedBuffer, expectedBuffer);
+}
+
+// Usage
+const isValid = verifySecret(
+  req.headers['x-documenso-secret'],
+  process.env.DOCUMENSO_WEBHOOK_SECRET
+);
+```
+
+```python Python
+import hmac
+
+def verify_secret(received_secret, expected_secret):
+    """Constant-time secret comparison"""
+    if not received_secret:
+        return False
+    
+    # hmac.compare_digest provides constant-time comparison
+    return hmac.compare_digest(
+        received_secret.encode('utf-8'),
+        expected_secret.encode('utf-8')
+    )
+
+# Usage
+is_valid = verify_secret(
+    request.headers.get('X-Documenso-Secret'),
+    os.getenv('DOCUMENSO_WEBHOOK_SECRET')
+)
+```
+
+```php PHP
+// Use hash_equals for constant-time comparison
+$isValid = hash_equals(
+    $webhookSecret,
+    $_SERVER['HTTP_X_DOCUMENSO_SECRET'] ?? ''
+);
+```
+</CodeGroup>
+
+<Warning>
+  Never use simple string comparison (`===` or `==`) for secrets. Use constant-time comparison functions to prevent timing attacks.
+</Warning>
+
+## Security best practices
+
+<AccordionGroup>
+  <Accordion title="Use environment variables for secrets">
+    Never hardcode webhook secrets in your source code:
+    
+    ```javascript
+    // ❌ Don't do this
+    const SECRET = 'my-webhook-secret';
+    
+    // ✅ Do this
+    const SECRET = process.env.DOCUMENSO_WEBHOOK_SECRET;
+    ```
+    
+    Store secrets in:
+    - Environment variables
+    - Secret management services (AWS Secrets Manager, HashiCorp Vault)
+    - Encrypted configuration files
+  </Accordion>
+
+  <Accordion title="Use HTTPS endpoints">
+    Always use HTTPS for webhook URLs in production:
+    
+    ```javascript
+    // ❌ Insecure
+    webhookUrl: 'http://your-app.com/webhooks'
+    
+    // ✅ Secure
+    webhookUrl: 'https://your-app.com/webhooks'
+    ```
+    
+    HTTP webhooks expose the secret in transit and can be intercepted.
+  </Accordion>
+
+  <Accordion title="Rotate secrets periodically">
+    Change webhook secrets regularly to limit exposure:
+    
+    ```javascript
+    // Update webhook with new secret
+    await updateWebhook({
+      id: webhookId,
+      secret: generateNewSecret(),
+    });
+    ```
+    
+    Implement a rotation schedule (e.g., every 90 days).
+  </Accordion>
+
+  <Accordion title="Log security events">
+    Track webhook verification failures:
+    
+    ```javascript
+    if (!verifySecret(receivedSecret, expectedSecret)) {
+      console.warn({
+        event: 'webhook_verification_failed',
+        timestamp: new Date().toISOString(),
+        ip: req.ip,
+        path: req.path
+      });
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    ```
+    
+    Monitor for suspicious patterns that might indicate attacks.
+  </Accordion>
+
+  <Accordion title="Implement rate limiting">
+    Protect webhook endpoints from abuse:
+    
+    ```javascript
+    const rateLimit = require('express-rate-limit');
+    
+    const webhookLimiter = rateLimit({
+      windowMs: 15 * 60 * 1000, // 15 minutes
+      max: 100, // Limit each IP to 100 requests per window
+      message: 'Too many webhook requests'
+    });
+    
+    app.post('/webhooks/documenso', webhookLimiter, handleWebhook);
+    ```
+  </Accordion>
+
+  <Accordion title="Validate payload structure">
+    Verify the webhook payload format:
+    
+    ```javascript
+    const { z } = require('zod');
+    
+    const WebhookSchema = z.object({
+      event: z.string(),
+      payload: z.object({
+        id: z.number(),
+        title: z.string(),
+        status: z.string(),
+        // ... other fields
+      }),
+      createdAt: z.string(),
+      webhookEndpoint: z.string()
+    });
+    
+    app.post('/webhooks/documenso', (req, res) => {
+      // Verify secret first
+      if (!verifySecret(req.headers['x-documenso-secret'])) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+      
+      // Validate payload structure
+      try {
+        const webhook = WebhookSchema.parse(req.body);
+        // Process valid webhook...
+      } catch (error) {
+        console.error('Invalid webhook payload:', error);
+        return res.status(400).json({ error: 'Invalid payload' });
+      }
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Implement IP allowlisting (optional)">
+    For additional security, restrict webhooks to Documenso IPs:
+    
+    ```javascript
+    const ALLOWED_IPS = [
+      // Add Documenso webhook IP ranges
+      // Contact support for current IP list
+    ];
+    
+    app.post('/webhooks/documenso', (req, res, next) => {
+      const clientIp = req.ip || req.connection.remoteAddress;
+      
+      if (!ALLOWED_IPS.includes(clientIp)) {
+        console.warn(`Rejected webhook from unauthorized IP: ${clientIp}`);
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+      
+      next();
+    });
+    ```
+    
+    <Note>
+      IP allowlisting requires keeping the IP list updated and may not work with cloud hosting that uses dynamic IPs.
+    </Note>
+  </Accordion>
+</AccordionGroup>
+
+## Webhook security checklist
+
+Before deploying webhooks to production:
+
+- [ ] Use HTTPS endpoint URL
+- [ ] Store secret in environment variables
+- [ ] Implement constant-time secret comparison
+- [ ] Validate webhook payload structure
+- [ ] Log verification failures
+- [ ] Implement rate limiting
+- [ ] Set up monitoring and alerts
+- [ ] Test with invalid secrets
+- [ ] Document secret rotation procedure
+- [ ] Review error handling
+
+## Testing security
+
+Test your webhook security implementation:
+
+<CodeGroup>
+```bash cURL - Valid request
+curl -X POST https://your-app.com/webhooks/documenso \
+  -H "Content-Type: application/json" \
+  -H "X-Documenso-Secret: your-secret-key" \
+  -d '{
+    "event": "DOCUMENT_COMPLETED",
+    "payload": {
+      "id": 123,
+      "title": "test.pdf",
+      "status": "COMPLETED"
+    },
+    "createdAt": "2024-03-15T10:30:00.000Z",
+    "webhookEndpoint": "https://your-app.com/webhooks/documenso"
+  }'
+
+# Should return: {"received":true}
+```
+
+```bash cURL - Invalid secret
+curl -X POST https://your-app.com/webhooks/documenso \
+  -H "Content-Type: application/json" \
+  -H "X-Documenso-Secret: wrong-secret" \
+  -d '{
+    "event": "DOCUMENT_COMPLETED",
+    "payload": {"id": 123}
+  }'
+
+# Should return: 401 Unauthorized
+```
+
+```bash cURL - Missing secret
+curl -X POST https://your-app.com/webhooks/documenso \
+  -H "Content-Type: application/json" \
+  -d '{"event":"DOCUMENT_COMPLETED"}'
+
+# Should return: 401 Unauthorized
+```
+</CodeGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Webhooks failing with 401 Unauthorized">
+    **Possible causes:**
+    - Secret mismatch between Documenso and your endpoint
+    - Secret not properly loaded from environment variables
+    - Header name case sensitivity (use lowercase header access)
+    
+    **Solutions:**
+    ```javascript
+    // Check secret is loaded
+    console.log('Secret configured:', !!process.env.DOCUMENSO_WEBHOOK_SECRET);
+    
+    // Log received secret (remove in production)
+    console.log('Received secret:', req.headers['x-documenso-secret']);
+    
+    // Verify header access is case-insensitive
+    const secret = req.headers['x-documenso-secret'] || 
+                   req.headers['X-Documenso-Secret'];
+    ```
+  </Accordion>
+
+  <Accordion title="Secret verification works locally but fails in production">
+    **Possible causes:**
+    - Environment variable not set in production
+    - Different secret configured in production vs. development
+    - Reverse proxy modifying headers
+    
+    **Solutions:**
+    - Verify environment variables in production deployment
+    - Check reverse proxy (nginx, Apache) header forwarding
+    - Use webhook logs to inspect received headers
+  </Accordion>
+
+  <Accordion title="Timing attack concerns">
+    **Issue:** Simple string comparison can leak secret length through timing.
+    
+    **Solution:** Always use constant-time comparison:
+    ```javascript
+    // ❌ Vulnerable to timing attacks
+    if (receivedSecret === expectedSecret) { ... }
+    
+    // ✅ Constant-time comparison
+    if (crypto.timingSafeEqual(
+      Buffer.from(receivedSecret),
+      Buffer.from(expectedSecret)
+    )) { ... }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Additional resources
+
+<CardGroup cols={2}>
+  <Card title="Webhook setup" icon="wrench" href="/developers/webhooks/setup">
+    Configure webhook endpoints
+  </Card>
+  <Card title="Event reference" icon="list" href="/developers/webhooks/events">
+    View all available events
+  </Card>
+</CardGroup>

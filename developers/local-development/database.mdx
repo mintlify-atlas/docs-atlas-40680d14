@@ -1,0 +1,511 @@
+---
+title: Database Setup and Migrations
+description: Guide to working with Prisma, PostgreSQL, and database migrations in Documenso
+---
+
+## Overview
+
+Documenso uses [Prisma](https://www.prisma.io/) as its ORM (Object-Relational Mapping) tool with PostgreSQL as the database. This guide covers database setup, schema management, migrations, and common operations.
+
+## Database Stack
+
+- **Database**: PostgreSQL 15+
+- **ORM**: Prisma 6.19.0
+- **Query Builder**: Kysely (via prisma-kysely extension)
+- **Schema Location**: `packages/prisma/schema.prisma`
+- **Migrations**: `packages/prisma/migrations/`
+
+## Schema Overview
+
+The Prisma schema defines the entire database structure including:
+
+- **Users & Authentication**: User accounts, sessions, passkeys, OAuth providers
+- **Documents & Envelopes**: Document storage, signing workflows, templates
+- **Recipients & Fields**: Signer information, form fields, signatures
+- **Organizations & Teams**: Multi-tenant structure, team management
+- **Subscriptions & Billing**: Stripe integration, subscription claims
+- **Webhooks & API**: Webhook configurations, API tokens
+- **Storage**: Document data, attachments, avatar images
+
+View the complete schema at `packages/prisma/schema.prisma`.
+
+## Database Setup
+
+### Using Docker (Recommended)
+
+The quickest way to set up a PostgreSQL database:
+
+<Steps>
+  <Step title="Start Docker services">
+    ```bash
+    npm run dx:up
+    ```
+
+    This starts PostgreSQL on `localhost:54320` with:
+    - **User**: `documenso`
+    - **Password**: `password`
+    - **Database**: `documenso`
+  </Step>
+
+  <Step title="Run migrations">
+    ```bash
+    npm run prisma:migrate-dev
+    ```
+  </Step>
+
+  <Step title="Seed the database (optional)">
+    ```bash
+    npm run prisma:seed
+    ```
+  </Step>
+</Steps>
+
+### Manual PostgreSQL Setup
+
+If you have PostgreSQL installed locally:
+
+<Steps>
+  <Step title="Create the database">
+    ```bash
+    createdb documenso
+    ```
+
+    Or using psql:
+    ```sql
+    CREATE DATABASE documenso;
+    ```
+  </Step>
+
+  <Step title="Configure connection">
+    Update your `.env` file with the connection string:
+
+    ```bash
+    NEXT_PRIVATE_DATABASE_URL="postgres://username:password@localhost:5432/documenso"
+    NEXT_PRIVATE_DIRECT_DATABASE_URL="postgres://username:password@localhost:5432/documenso"
+    ```
+  </Step>
+
+  <Step title="Run migrations">
+    ```bash
+    npm run prisma:migrate-dev
+    ```
+  </Step>
+</Steps>
+
+## Prisma Commands
+
+All Prisma commands are available as npm scripts:
+
+<CodeGroup>
+```bash Migrations
+# Create and apply a new migration (development)
+npm run prisma:migrate-dev
+
+# Apply migrations (production)
+npm run prisma:migrate-deploy
+
+# Reset the database (WARNING: deletes all data)
+npm run prisma:migrate-reset
+```
+
+```bash Code Generation
+# Generate Prisma Client (types and query builder)
+npm run prisma:generate
+```
+
+```bash Database Management
+# Seed the database with test data
+npm run prisma:seed
+
+# Open Prisma Studio (GUI database browser)
+npm run prisma:studio
+
+# Format the schema file
+npm run format -w @documenso/prisma
+```
+</CodeGroup>
+
+### Running Commands with Environment Variables
+
+If running Prisma commands directly, wrap them with `with:env`:
+
+```bash
+npm run with:env -- npx prisma studio
+npm run with:env -- npx prisma db push
+```
+
+## Working with Migrations
+
+### Creating a Migration
+
+When you modify the Prisma schema:
+
+<Steps>
+  <Step title="Update the schema">
+    Edit `packages/prisma/schema.prisma` to add, modify, or remove models and fields.
+
+    Example:
+    ```prisma
+    model Document {
+      id        String   @id @default(cuid())
+      title     String
+      status    DocumentStatus @default(DRAFT)
+      createdAt DateTime @default(now())
+      // Add new field
+      tags      String[]
+    }
+    ```
+  </Step>
+
+  <Step title="Create the migration">
+    ```bash
+    npm run prisma:migrate-dev
+    ```
+
+    Prisma will:
+    1. Prompt you for a migration name
+    2. Generate SQL migration files
+    3. Apply the migration to your database
+    4. Regenerate the Prisma Client
+  </Step>
+
+  <Step title="Review the migration">
+    Check the generated SQL file in `packages/prisma/migrations/`:
+
+    ```
+    migrations/
+    └── 20260304123456_add_document_tags/
+        └── migration.sql
+    ```
+  </Step>
+
+  <Step title="Test the changes">
+    Verify the migration works correctly with your application code.
+  </Step>
+</Steps>
+
+### Migration Files
+
+Migrations are stored in `packages/prisma/migrations/` with timestamps:
+
+```
+migrations/
+├── migration_lock.toml
+├── 20260224000000_add_email_domain_last_verified_at/
+│   └── migration.sql
+├── 20260219141233_add_rate_limit_table/
+│   └── migration.sql
+└── ...
+```
+
+Each migration folder contains:
+- `migration.sql` - SQL statements to apply the migration
+
+### Applying Migrations in Production
+
+For production deployments, use `migrate deploy` instead of `migrate dev`:
+
+```bash
+npm run prisma:migrate-deploy
+```
+
+This command:
+- Applies pending migrations
+- Does NOT prompt for input (CI/CD friendly)
+- Does NOT automatically create migrations
+- Does NOT reset the database
+
+### Resetting the Database
+
+To completely reset your database (useful for development):
+
+```bash
+npm run prisma:migrate-reset
+```
+
+This will:
+1. Drop the database
+2. Recreate it
+3. Apply all migrations
+4. Run the seed script (if configured)
+
+<Warning>
+  This deletes all data. Only use in development!
+</Warning>
+
+## Database Seeding
+
+The seed script creates test data for development:
+
+### Running the Seed
+
+```bash
+npm run prisma:seed
+```
+
+### Seed Script Location
+
+The seed script is located at `packages/prisma/seed-database.ts` and configured in `packages/prisma/package.json`:
+
+```json
+{
+  "prisma": {
+    "seed": "tsx ./seed-database.ts"
+  }
+}
+```
+
+### What Gets Seeded
+
+The seed script typically creates:
+- Test user accounts
+- Sample documents
+- Example templates
+- Test recipients and signatures
+
+Check the seed files in `packages/prisma/seed/` for details.
+
+## Prisma Studio
+
+Prisma Studio is a visual database browser:
+
+<Steps>
+  <Step title="Start Prisma Studio">
+    ```bash
+    npm run prisma:studio
+    ```
+  </Step>
+
+  <Step title="Access the interface">
+    Open http://localhost:5555 in your browser
+  </Step>
+
+  <Step title="Browse and edit data">
+    - View all database tables
+    - Filter and search records
+    - Create, update, and delete records
+    - Explore relationships between models
+  </Step>
+</Steps>
+
+## Prisma Client Usage
+
+The Prisma Client is auto-generated and provides type-safe database queries.
+
+### Importing Prisma Client
+
+```typescript
+import { prisma } from '@documenso/prisma';
+```
+
+### Example Queries
+
+```typescript
+// Find a user by email
+const user = await prisma.user.findUnique({
+  where: { email: 'user@example.com' },
+  include: { accounts: true },
+});
+
+// Create a new document
+const document = await prisma.envelope.create({
+  data: {
+    title: 'Contract Agreement',
+    status: 'DRAFT',
+    userId: user.id,
+    teamId: team.id,
+    documentMetaId: documentMeta.id,
+  },
+});
+
+// Update a recipient
+const recipient = await prisma.recipient.update({
+  where: { id: recipientId },
+  data: { signingStatus: 'SIGNED', signedAt: new Date() },
+});
+
+// Query with relations
+const envelopes = await prisma.envelope.findMany({
+  where: { userId: user.id, status: 'COMPLETED' },
+  include: {
+    recipients: true,
+    fields: true,
+    documentMeta: true,
+  },
+  orderBy: { createdAt: 'desc' },
+});
+```
+
+## Database Connection
+
+### Connection Strings
+
+Documenso uses two connection strings:
+
+1. **Standard Connection** (`NEXT_PRIVATE_DATABASE_URL`):
+   - Used for normal application queries
+   - Can use connection pooling (e.g., PgBouncer)
+   - Format: `postgres://user:password@host:port/database`
+
+2. **Direct Connection** (`NEXT_PRIVATE_DIRECT_DATABASE_URL`):
+   - Used for migrations and schema operations
+   - Must be a direct connection (no pooling)
+   - Format: Same as above for most setups
+
+### Connection Pooling
+
+For production, consider using connection pooling:
+
+```bash
+# With PgBouncer
+NEXT_PRIVATE_DATABASE_URL="postgres://user:password@pgbouncer:6432/database?pgbouncer=true"
+NEXT_PRIVATE_DIRECT_DATABASE_URL="postgres://user:password@postgres:5432/database"
+
+# With Supabase Pooler
+NEXT_PRIVATE_DATABASE_URL="postgres://user:password@db.project.supabase.co:6543/postgres"
+NEXT_PRIVATE_DIRECT_DATABASE_URL="postgres://user:password@db.project.supabase.co:5432/postgres"
+```
+
+## Code Generators
+
+Prisma schema uses multiple generators:
+
+### Prisma Client
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+```
+
+Generates the standard Prisma Client for database queries.
+
+### Kysely
+
+```prisma
+generator kysely {
+  provider = "prisma-kysely"
+}
+```
+
+Generates Kysely type definitions for type-safe SQL queries.
+
+### Zod Schemas
+
+```prisma
+generator zod {
+  provider = "zod-prisma-types"
+  createInputTypes = false
+  writeBarrelFiles = false
+  useMultipleFiles = true
+}
+```
+
+Generates Zod validation schemas from Prisma models.
+
+### JSON Types
+
+```prisma
+generator json {
+  provider = "prisma-json-types-generator"
+}
+```
+
+Provides type safety for JSON fields.
+
+## Database Schema Conventions
+
+When modifying the schema, follow these conventions:
+
+### Naming
+
+- Model names: PascalCase (e.g., `User`, `Envelope`, `DocumentMeta`)
+- Field names: camelCase (e.g., `userId`, `createdAt`, `emailVerified`)
+- Enum values: SCREAMING_SNAKE_CASE (e.g., `DRAFT`, `PENDING`, `COMPLETED`)
+
+### Timestamps
+
+Include timestamps on most models:
+
+```prisma
+model Example {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+```
+
+### IDs
+
+Use appropriate ID types:
+
+```prisma
+// CUID for public-facing IDs
+id String @id @default(cuid())
+
+// Auto-increment for internal IDs
+id Int @id @default(autoincrement())
+```
+
+### Relations
+
+Always define both sides of relations:
+
+```prisma
+model User {
+  id        Int         @id @default(autoincrement())
+  envelopes Envelope[]
+}
+
+model Envelope {
+  id     String @id
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+```
+
+## Troubleshooting
+
+### Migration Failed
+
+If a migration fails:
+
+1. Check the error message for SQL issues
+2. Review the migration SQL file
+3. Fix the schema and try again
+4. If needed, reset the database: `npm run prisma:migrate-reset`
+
+### Schema Out of Sync
+
+If your database schema doesn't match the Prisma schema:
+
+```bash
+# Force synchronize (development only)
+npm run with:env -- npx prisma db push
+
+# Or create a new migration
+npm run prisma:migrate-dev
+```
+
+### Prisma Client Not Found
+
+Regenerate the client:
+
+```bash
+npm run prisma:generate
+```
+
+### Type Errors After Schema Changes
+
+After modifying the schema:
+
+1. Run `npm run prisma:migrate-dev` (generates new types)
+2. Restart your TypeScript server
+3. Update code to match new types
+
+## Next Steps
+
+- [Local Development Setup](/developers/local-development/setup)
+- [Using Docker](/developers/local-development/docker)
+- [Running Tests](/developers/local-development/testing)
+- [Prisma Documentation](https://www.prisma.io/docs)

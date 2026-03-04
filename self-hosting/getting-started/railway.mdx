@@ -1,0 +1,507 @@
+---
+title: Deploy to Railway
+description: One-click deployment of Documenso on Railway
+---
+
+Railway provides a simple platform for deploying Documenso with automatic provisioning of PostgreSQL and other services. This guide walks through deployment using Railway's template system.
+
+## Quick Deploy
+
+The fastest way to deploy Documenso on Railway:
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/bG6D4p)
+
+Click the button above to start the deployment process. Railway will automatically:
+- Create a new project
+- Provision a PostgreSQL database
+- Build and deploy the Documenso application
+- Generate secure random values for secrets
+
+## Manual Deployment
+
+If you prefer to set up Railway manually or need more control:
+
+### Step 1: Create Railway Account
+
+<Steps>
+  <Step title="Sign up">
+    Create an account at [Railway](https://railway.app) using GitHub authentication.
+  </Step>
+  <Step title="Install Railway CLI (Optional)">
+    ```bash
+    npm install -g @railway/cli
+    railway login
+    ```
+  </Step>
+</Steps>
+
+### Step 2: Create New Project
+
+<Steps>
+  <Step title="Create project">
+    In the Railway dashboard, click "New Project" and select "Deploy from GitHub repo".
+  </Step>
+  <Step title="Connect repository">
+    Connect your GitHub account and select the `documenso/documenso` repository (or your fork).
+  </Step>
+  <Step title="Configure build">
+    Railway will automatically detect the `railway.toml` configuration and use Docker for building.
+  </Step>
+</Steps>
+
+### Step 3: Add PostgreSQL Database
+
+<Steps>
+  <Step title="Add database service">
+    Click "New" → "Database" → "Add PostgreSQL".
+  </Step>
+  <Step title="Wait for provisioning">
+    Railway will provision a PostgreSQL database and generate connection credentials.
+  </Step>
+</Steps>
+
+### Step 4: Configure Environment Variables
+
+Add these required environment variables in Railway's dashboard:
+
+#### Core Configuration
+
+<ResponseField name="NEXTAUTH_SECRET" type="string" required>
+  Generate with: `openssl rand -hex 32`
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_KEY" type="string" required>
+  Generate with: `openssl rand -hex 32`
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY" type="string" required>
+  Generate with: `openssl rand -hex 32`
+</ResponseField>
+
+<ResponseField name="NEXT_PUBLIC_WEBAPP_URL" type="string" required>
+  Railway will provide this as `${{RAILWAY_PUBLIC_DOMAIN}}` or use your custom domain.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_INTERNAL_WEBAPP_URL" type="string">
+  Set to `http://localhost:3000` for Railway deployments.
+</ResponseField>
+
+#### Database (Auto-configured)
+
+Railway automatically injects these from the PostgreSQL service:
+
+```bash
+NEXT_PRIVATE_DATABASE_URL=${{Postgres.DATABASE_URL}}
+NEXT_PRIVATE_DIRECT_DATABASE_URL=${{Postgres.DATABASE_URL}}
+```
+
+#### SMTP Configuration
+
+<Warning>
+  You must configure SMTP for Documenso to send emails. Railway does not provide SMTP services.
+</Warning>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_TRANSPORT" type="string" required>
+  Set to `smtp-auth` or your preferred transport.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_HOST" type="string" required>
+  Your SMTP server hostname (e.g., `smtp.sendgrid.net`).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PORT" type="number" required>
+  SMTP port (typically `587` for TLS).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_USERNAME" type="string" required>
+  SMTP authentication username.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PASSWORD" type="string" required>
+  SMTP authentication password.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_NAME" type="string" required>
+  Sender name (e.g., "Documenso").
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_ADDRESS" type="string" required>
+  Sender email address (e.g., "noreply@yourdomain.com").
+</ResponseField>
+
+#### Signing Certificate
+
+<Accordion title="Option 1: Base64-encoded Certificate (Recommended)">
+  The easiest way to provide a signing certificate on Railway is to use base64-encoded contents:
+
+  <Steps>
+    <Step title="Generate certificate locally">
+      ```bash
+      # Generate certificate
+      openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout private.key \
+        -out certificate.crt \
+        -subj "/C=US/ST=State/L=City/O=Organization/CN=yourdomain.com"
+
+      # Create PKCS12 file
+      openssl pkcs12 -export -out cert.p12 \
+        -inkey private.key \
+        -in certificate.crt \
+        -passout pass:your-cert-password
+      ```
+    </Step>
+    <Step title="Encode certificate to base64">
+      ```bash
+      base64 -i cert.p12 | tr -d '\n' > cert.p12.base64
+      cat cert.p12.base64
+      ```
+    </Step>
+    <Step title="Add to Railway environment variables">
+      ```bash
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS="<paste base64 content here>"
+      NEXT_PRIVATE_SIGNING_PASSPHRASE="your-cert-password"
+      ```
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="Option 2: Using Railway Volumes">
+  For persistent file storage:
+
+  <Steps>
+    <Step title="Create volume">
+      In Railway dashboard: Service → Settings → Volumes → Add Volume
+      
+      Mount path: `/opt/documenso`
+    </Step>
+    <Step title="Upload certificate">
+      Use Railway CLI to upload the certificate:
+      ```bash
+      railway run bash
+      # Inside the container:
+      # Upload cert.p12 to /opt/documenso/
+      ```
+    </Step>
+    <Step title="Configure environment">
+      ```bash
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/opt/documenso/cert.p12"
+      NEXT_PRIVATE_SIGNING_PASSPHRASE="your-cert-password"
+      ```
+    </Step>
+  </Steps>
+</Accordion>
+
+### Step 5: Deploy
+
+Once all environment variables are configured:
+
+<Steps>
+  <Step title="Trigger deployment">
+    Railway will automatically build and deploy when you push to your connected GitHub repository.
+  </Step>
+  <Step title="Monitor build">
+    Watch the build logs in the Railway dashboard to ensure successful deployment.
+  </Step>
+  <Step title="Access your instance">
+    Once deployed, access Documenso at your Railway-provided URL (e.g., `https://your-app.railway.app`).
+  </Step>
+</Steps>
+
+## Configuration Options
+
+### Custom Domain
+
+To use a custom domain:
+
+<Steps>
+  <Step title="Add domain in Railway">
+    Service → Settings → Domains → Add Custom Domain
+  </Step>
+  <Step title="Configure DNS">
+    Add the CNAME record to your DNS provider as shown in Railway.
+  </Step>
+  <Step title="Update environment variables">
+    ```bash
+    NEXT_PUBLIC_WEBAPP_URL="https://documenso.yourdomain.com"
+    ```
+  </Step>
+</Steps>
+
+### Storage Options
+
+By default, Documenso stores documents in the PostgreSQL database. For production, consider using S3:
+
+```bash
+NEXT_PUBLIC_UPLOAD_TRANSPORT="s3"
+NEXT_PRIVATE_UPLOAD_REGION="us-east-1"
+NEXT_PRIVATE_UPLOAD_BUCKET="your-bucket-name"
+NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID="your-access-key"
+NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY="your-secret-key"
+```
+
+### OAuth Providers
+
+Enable Google or Microsoft sign-in:
+
+<Tabs>
+  <Tab title="Google OAuth">
+    ```bash
+    NEXT_PRIVATE_GOOGLE_CLIENT_ID="your-client-id"
+    NEXT_PRIVATE_GOOGLE_CLIENT_SECRET="your-client-secret"
+    ```
+  </Tab>
+  <Tab title="Microsoft OAuth">
+    ```bash
+    NEXT_PRIVATE_MICROSOFT_CLIENT_ID="your-client-id"
+    NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET="your-client-secret"
+    ```
+  </Tab>
+</Tabs>
+
+## SMTP Provider Setup
+
+Railway doesn't include SMTP services. Here are some recommended providers:
+
+<AccordionGroup>
+  <Accordion title="SendGrid">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="smtp.sendgrid.net"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_USERNAME="apikey"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-sendgrid-api-key"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+  </Accordion>
+  <Accordion title="Postmark">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-api"
+    NEXT_PRIVATE_SMTP_HOST="smtp.postmarkapp.com"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_APIKEY_USER="your-server-token"
+    NEXT_PRIVATE_SMTP_APIKEY="your-server-token"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+  </Accordion>
+  <Accordion title="Resend">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="resend"
+    NEXT_PRIVATE_RESEND_API_KEY="your-resend-api-key"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Managing Your Deployment
+
+### View Logs
+
+View application logs in real-time:
+
+<CodeGroup>
+```bash Railway Dashboard
+# Click on your service → "Logs" tab
+```
+
+```bash Railway CLI
+railway logs
+```
+</CodeGroup>
+
+### Database Access
+
+Connect to your PostgreSQL database:
+
+```bash
+railway connect Postgres
+```
+
+Or use the connection string from environment variables to connect with your preferred database client.
+
+### Restart Service
+
+```bash
+railway restart
+```
+
+### Update Deployment
+
+Railway automatically deploys when you push to your connected branch:
+
+```bash
+git pull origin main
+# Make changes
+git add .
+git commit -m "Update configuration"
+git push origin main
+```
+
+## Troubleshooting
+
+### Build Failures
+
+If the build fails:
+
+<Steps>
+  <Step title="Check build logs">
+    Review the build logs in Railway dashboard for error messages.
+  </Step>
+  <Step title="Verify railway.toml">
+    Ensure `railway.toml` points to the correct Dockerfile:
+    ```toml
+    [build]
+    builder = "DOCKERFILE"
+    dockerfilePath = "/docker/Dockerfile"
+    ```
+  </Step>
+  <Step title="Check environment variables">
+    Verify all required environment variables are set correctly.
+  </Step>
+</Steps>
+
+### Application Not Starting
+
+If the application builds but doesn't start:
+
+<Steps>
+  <Step title="Check application logs">
+    Look for error messages in the logs tab.
+  </Step>
+  <Step title="Verify database connection">
+    Ensure `NEXT_PRIVATE_DATABASE_URL` is correctly set to the Postgres service.
+  </Step>
+  <Step title="Check certificate configuration">
+    Visit `https://your-app.railway.app/api/certificate-status` to check certificate status.
+  </Step>
+</Steps>
+
+### Database Connection Issues
+
+If you see database connection errors:
+
+<Steps>
+  <Step title="Verify database is running">
+    Check that the PostgreSQL service is active in Railway dashboard.
+  </Step>
+  <Step title="Check environment variable references">
+    Ensure you're using `${{Postgres.DATABASE_URL}}` syntax for Railway's service references.
+  </Step>
+  <Step title="Test connection manually">
+    ```bash
+    railway connect Postgres
+    \conninfo
+    ```
+  </Step>
+</Steps>
+
+### Email Not Sending
+
+<Steps>
+  <Step title="Verify SMTP credentials">
+    Double-check all SMTP environment variables are set correctly.
+  </Step>
+  <Step title="Test SMTP connection">
+    Use an SMTP testing tool to verify your credentials work outside Railway.
+  </Step>
+  <Step title="Check application logs">
+    Look for SMTP-related errors in the logs.
+  </Step>
+</Steps>
+
+## Costs and Limits
+
+### Railway Pricing
+
+Railway uses a usage-based pricing model:
+
+- **Developer Plan**: $5/month base + usage
+- **Pro Plan**: $20/month base + usage
+- Includes 500 execution hours and 100GB egress per month
+
+<Tip>
+  Monitor your usage in the Railway dashboard to avoid unexpected charges.
+</Tip>
+
+### Database Storage
+
+PostgreSQL storage on Railway:
+- Included: 1GB
+- Additional storage billed at $0.25/GB/month
+
+<Note>
+  Consider using S3 for document storage to minimize database size.
+</Note>
+
+## Performance Optimization
+
+### Scaling
+
+Railway automatically scales based on demand, but you can optimize:
+
+<Steps>
+  <Step title="Enable vertical scaling">
+    Service → Settings → Resources → Adjust memory/CPU limits
+  </Step>
+  <Step title="Use S3 for storage">
+    Move document storage to S3 to reduce database load.
+  </Step>
+  <Step title="Add caching">
+    Consider adding Redis for session storage and caching.
+  </Step>
+</Steps>
+
+### Database Optimization
+
+```bash
+# Enable connection pooling if using an external pooler
+NEXT_PRIVATE_DATABASE_URL="postgresql://user:pass@pooler:6432/documenso"
+NEXT_PRIVATE_DIRECT_DATABASE_URL="${{Postgres.DATABASE_URL}}"
+```
+
+## Backup and Recovery
+
+### Database Backups
+
+Railway provides automatic daily backups for PostgreSQL:
+
+- Access backups: Database service → Backups tab
+- Restore from backup: Click "Restore" on desired backup
+
+### Manual Backup
+
+```bash
+# Using Railway CLI
+railway connect Postgres
+pg_dump documenso > backup.sql
+```
+
+### Certificate Backup
+
+<Warning>
+  Store your signing certificate securely outside Railway. It's critical for signature validation.
+</Warning>
+
+Keep a secure backup of:
+- The original `cert.p12` file
+- The certificate password
+- The base64-encoded contents (if using that method)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Custom Domain" icon="globe" href="https://docs.railway.app/guides/public-networking#custom-domains">
+    Set up a custom domain for your Railway deployment
+  </Card>
+  <Card title="Environment Variables" icon="gear" href="/configuration/environment-variables">
+    Learn about all configuration options
+  </Card>
+  <Card title="Monitoring" icon="chart-line" href="/operations/monitoring">
+    Set up monitoring and alerting
+  </Card>
+  <Card title="OAuth Setup" icon="key" href="/configuration/oauth">
+    Configure Google or Microsoft sign-in
+  </Card>
+</CardGroup>

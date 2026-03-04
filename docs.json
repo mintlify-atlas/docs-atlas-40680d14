@@ -1,122 +1,191 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Documenso",
+  "theme": "linden",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#7c7c7c",
+    "light": "#040404",
+    "dark": "#cacaca"
   },
-  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "https://media.brand.dev/9e409879-2dde-4952-8a84-01afa04f04e7.png",
+    "dark": "https://media.brand.dev/9e409879-2dde-4952-8a84-01afa04f04e7.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/documenso/documenso"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/documenso/documenso"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/signing-workflow",
+              "concepts/document-lifecycle",
+              "concepts/recipient-roles",
+              "concepts/field-types",
+              "concepts/signing-certificates"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "User Guide",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "users/getting-started/create-account",
+              "users/documents/upload-document",
+              "users/documents/add-recipients",
+              "users/documents/add-fields",
+              "users/documents/send-document",
+              "users/documents/sign-document",
+              "users/templates/overview",
+              "users/templates/create-template",
+              "users/organisations/overview",
+              "users/organisations/teams",
+              "users/organisations/single-sign-on",
+              "users/settings/profile",
+              "users/settings/api-tokens"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Compliance & Security",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "compliance/overview",
+              "compliance/esign",
+              "compliance/signature-levels",
+              "compliance/standards",
+              "compliance/certifications",
+              "compliance/gdpr"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Self-Hosting",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Getting Started",
             "pages": [
-              "api-reference/introduction"
+              "self-hosting/overview",
+              "self-hosting/getting-started/docker",
+              "self-hosting/getting-started/manual",
+              "self-hosting/getting-started/railway",
+              "self-hosting/getting-started/render"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Configuration",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "self-hosting/configuration/environment-variables",
+              "self-hosting/configuration/signing-certificate/overview",
+              "self-hosting/configuration/signing-certificate/local",
+              "self-hosting/configuration/signing-certificate/google-cloud",
+              "self-hosting/configuration/advanced/storage",
+              "self-hosting/configuration/advanced/email",
+              "self-hosting/configuration/advanced/database",
+              "self-hosting/configuration/advanced/background-jobs"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "self-hosting/deployment/docker-compose",
+              "self-hosting/deployment/kubernetes",
+              "self-hosting/deployment/reverse-proxy",
+              "self-hosting/deployment/ssl-certificates"
+            ]
+          },
+          {
+            "group": "Maintenance",
+            "pages": [
+              "self-hosting/maintenance/updates",
+              "self-hosting/maintenance/backups",
+              "self-hosting/maintenance/monitoring",
+              "self-hosting/maintenance/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "developers/overview",
+              "developers/getting-started/authentication",
+              "developers/getting-started/api-tokens",
+              "developers/getting-started/rate-limits"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "developers/api/overview",
+              "developers/api/versioning",
+              "developers/api/documents",
+              "developers/api/templates",
+              "developers/api/recipients",
+              "developers/api/fields",
+              "developers/api/teams"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "developers/webhooks/overview",
+              "developers/webhooks/setup",
+              "developers/webhooks/events",
+              "developers/webhooks/security"
+            ]
+          },
+          {
+            "group": "Embedding",
+            "pages": [
+              "developers/embedding/overview",
+              "developers/embedding/direct-links",
+              "developers/embedding/authoring",
+              "developers/embedding/css-variables",
+              "developers/embedding/sdks/react",
+              "developers/embedding/sdks/angular",
+              "developers/embedding/sdks/vue"
+            ]
+          },
+          {
+            "group": "Local Development",
+            "pages": [
+              "developers/local-development/setup",
+              "developers/local-development/docker",
+              "developers/local-development/database",
+              "developers/local-development/testing"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "developers/contributing/overview",
+              "developers/contributing/code-style",
+              "developers/contributing/pull-requests",
+              "developers/contributing/translations"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

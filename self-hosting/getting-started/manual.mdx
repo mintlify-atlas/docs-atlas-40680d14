@@ -1,0 +1,505 @@
+---
+title: Manual Installation
+description: Build and deploy Documenso from source code
+---
+
+Manual installation gives you full control over the Documenso deployment. This guide walks through building from source and running on your own infrastructure.
+
+## Prerequisites
+
+<Steps>
+  <Step title="Install Node.js">
+    Documenso requires Node.js v22.0.0 or higher.
+    
+    ```bash
+    node --version  # Should be v22.0.0+
+    ```
+    
+    [Download Node.js](https://nodejs.org/)
+  </Step>
+  <Step title="Install PostgreSQL">
+    PostgreSQL 15 or higher is required.
+    
+    ```bash
+    psql --version  # Should be 15+
+    ```
+    
+    [Install PostgreSQL](https://www.postgresql.org/download/)
+  </Step>
+  <Step title="Setup SMTP Server">
+    Have SMTP credentials ready for sending emails. You can use:
+    - Gmail SMTP
+    - SendGrid
+    - Postmark
+    - Any other SMTP provider
+  </Step>
+</Steps>
+
+## Installation Steps
+
+### Step 1: Clone the Repository
+
+Clone the Documenso repository from GitHub:
+
+```bash
+git clone https://github.com/documenso/documenso.git
+cd documenso
+```
+
+### Step 2: Install Dependencies
+
+Install all required npm packages:
+
+```bash
+npm install
+```
+
+<Note>
+  This may take several minutes as it installs dependencies for the entire monorepo.
+</Note>
+
+### Step 3: Create Environment File
+
+Copy the example environment file and customize it:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your configuration:
+
+```bash .env
+# Authentication & Encryption
+NEXTAUTH_SECRET="your-secret-here"  # Generate with: openssl rand -hex 32
+NEXT_PRIVATE_ENCRYPTION_KEY="your-key-here"  # Generate with: openssl rand -hex 32
+NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY="your-secondary-key-here"  # Generate with: openssl rand -hex 32
+
+# Application URLs
+NEXT_PUBLIC_WEBAPP_URL="http://localhost:3000"
+NEXT_PRIVATE_INTERNAL_WEBAPP_URL="http://localhost:3000"
+
+# Database
+NEXT_PRIVATE_DATABASE_URL="postgresql://documenso:password@localhost:5432/documenso"
+NEXT_PRIVATE_DIRECT_DATABASE_URL="postgresql://documenso:password@localhost:5432/documenso"
+
+# SMTP Configuration
+NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+NEXT_PRIVATE_SMTP_HOST="smtp.example.com"
+NEXT_PRIVATE_SMTP_PORT=587
+NEXT_PRIVATE_SMTP_USERNAME="your-username"
+NEXT_PRIVATE_SMTP_PASSWORD="your-password"
+NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+```
+
+<Warning>
+  Replace all placeholder values with your actual credentials. Never commit the `.env` file to version control.
+</Warning>
+
+### Step 4: Setup Database
+
+Create a PostgreSQL database for Documenso:
+
+```bash
+# Using psql
+psql -U postgres -c "CREATE DATABASE documenso;"
+psql -U postgres -c "CREATE USER documenso WITH PASSWORD 'your-password';"
+psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE documenso TO documenso;"
+```
+
+Run database migrations:
+
+```bash
+npm run prisma:migrate-deploy
+```
+
+<Tip>
+  To seed the database with test data during development:
+  ```bash
+  npm run prisma:seed
+  ```
+</Tip>
+
+### Step 5: Generate Signing Certificate
+
+A signing certificate is required for creating digital signatures. Generate a self-signed certificate:
+
+<Steps>
+  <Step title="Generate private key and certificate">
+    ```bash
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+      -keyout private.key \
+      -out certificate.crt \
+      -subj "/C=US/ST=State/L=City/O=Organization/CN=localhost"
+    ```
+  </Step>
+  <Step title="Create PKCS12 file">
+    ```bash
+    openssl pkcs12 -export -out cert.p12 \
+      -inkey private.key \
+      -in certificate.crt \
+      -passout pass:your-cert-password
+    ```
+  </Step>
+  <Step title="Move certificate to secure location">
+    ```bash
+    mkdir -p ~/.documenso
+    mv cert.p12 ~/.documenso/
+    chmod 600 ~/.documenso/cert.p12
+    rm private.key certificate.crt
+    ```
+  </Step>
+  <Step title="Update .env file">
+    Add these lines to your `.env`:
+    ```bash
+    NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/home/yourusername/.documenso/cert.p12"
+    NEXT_PRIVATE_SIGNING_PASSPHRASE="your-cert-password"
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  For production use, consider getting a certificate from a trusted Certificate Authority (CA) instead of using a self-signed certificate.
+</Note>
+
+### Step 6: Compile Translations
+
+Documenso uses Lingui for internationalization. Compile translation files:
+
+```bash
+npm run translate:compile
+```
+
+### Step 7: Build the Application
+
+Build all packages and the main application:
+
+```bash
+npm run build
+```
+
+<Note>
+  The build process may take 2-5 minutes depending on your system.
+</Note>
+
+### Step 8: Start Documenso
+
+Start the production server:
+
+```bash
+cd apps/remix
+npm run start
+```
+
+Documenso will start on `http://localhost:3000` (or the port specified in your `.env` file).
+
+<Tip>
+  To use a different port, set the `PORT` environment variable:
+  ```bash
+  PORT=8080 npm run start
+  ```
+</Tip>
+
+## Running as a System Service
+
+For production deployments, run Documenso as a systemd service to ensure it starts automatically.
+
+### Create Service File
+
+Create `/etc/systemd/system/documenso.service`:
+
+```ini
+[Unit]
+Description=Documenso Document Signing Platform
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/documenso/apps/remix
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+Environment="NODE_ENV=production"
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=10
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=documenso
+
+[Install]
+WantedBy=multi-user.target
+```
+
+<Warning>
+  Update paths and user names to match your system configuration.
+</Warning>
+
+### Enable and Start Service
+
+```bash
+# Reload systemd
+sudo systemctl daemon-reload
+
+# Enable service to start on boot
+sudo systemctl enable documenso
+
+# Start the service
+sudo systemctl start documenso
+
+# Check status
+sudo systemctl status documenso
+```
+
+### View Service Logs
+
+```bash
+# View recent logs
+sudo journalctl -u documenso -n 100
+
+# Follow logs in real-time
+sudo journalctl -u documenso -f
+```
+
+## Development Mode
+
+For local development, you can use the development server with hot-reloading:
+
+### Quick Start Development
+
+The fastest way to start development:
+
+```bash
+npm run d
+```
+
+This single command:
+1. Starts Docker services (database, mailserver, S3)
+2. Runs migrations
+3. Seeds the database
+4. Compiles translations
+5. Starts the dev server
+
+### Manual Development Setup
+
+Or run each step individually:
+
+<Steps>
+  <Step title="Start development services">
+    ```bash
+    npm run dx:up
+    ```
+    This starts PostgreSQL, Inbucket (mail), and MinIO (S3) in Docker.
+  </Step>
+  <Step title="Run migrations">
+    ```bash
+    npm run prisma:migrate-dev
+    ```
+  </Step>
+  <Step title="Start dev server">
+    ```bash
+    npm run dev
+    ```
+  </Step>
+</Steps>
+
+### Access Development Services
+
+When running in development mode:
+
+- **Application**: http://localhost:3000
+- **Email Inbox** (Inbucket): http://localhost:9000
+- **S3 Console** (MinIO): http://localhost:9001
+  - Username: `documenso`
+  - Password: `password`
+- **Database**: localhost:54320
+
+## Updating Documenso
+
+To update to the latest version:
+
+<Steps>
+  <Step title="Backup database">
+    ```bash
+    pg_dump documenso > backup-$(date +%Y%m%d).sql
+    ```
+  </Step>
+  <Step title="Pull latest code">
+    ```bash
+    git pull origin main
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+  <Step title="Run migrations">
+    ```bash
+    npm run prisma:migrate-deploy
+    ```
+  </Step>
+  <Step title="Rebuild application">
+    ```bash
+    npm run build
+    ```
+  </Step>
+  <Step title="Restart service">
+    ```bash
+    sudo systemctl restart documenso
+    # Or manually restart your process
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### Build Errors
+
+If you encounter build errors:
+
+```bash
+# Clear all caches and rebuild
+npm run clean
+npm install
+npm run build
+```
+
+### Database Connection Issues
+
+Verify PostgreSQL is running and accessible:
+
+```bash
+# Test connection
+psql -U documenso -d documenso -h localhost -c "SELECT 1;"
+```
+
+Check that your `NEXT_PRIVATE_DATABASE_URL` matches your PostgreSQL configuration.
+
+### Environment Variable Issues
+
+If environment variables aren't loading:
+
+```bash
+# Use the with:env wrapper
+npm run with:env -- npm run dev
+```
+
+### Email Not Sending
+
+Test SMTP configuration:
+
+<Steps>
+  <Step title="Verify SMTP credentials">
+    Double-check your SMTP host, port, username, and password in `.env`.
+  </Step>
+  <Step title="Check SMTP logs">
+    Look for SMTP-related errors in the application logs.
+  </Step>
+  <Step title="Test with different transport">
+    Try using a different SMTP provider to isolate the issue.
+  </Step>
+</Steps>
+
+### Certificate Errors
+
+If you see certificate-related errors:
+
+```bash
+# Check file exists and has correct permissions
+ls -la ~/.documenso/cert.p12
+
+# Verify password matches
+openssl pkcs12 -in ~/.documenso/cert.p12 -noout -passin pass:your-cert-password
+```
+
+## Advanced Configuration
+
+### Using External S3 Storage
+
+To use S3 for document storage instead of the database:
+
+```bash .env
+NEXT_PUBLIC_UPLOAD_TRANSPORT="s3"
+NEXT_PRIVATE_UPLOAD_REGION="us-east-1"
+NEXT_PRIVATE_UPLOAD_BUCKET="documenso-documents"
+NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID="your-access-key"
+NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY="your-secret-key"
+```
+
+### OAuth Authentication
+
+Enable Google OAuth:
+
+```bash .env
+NEXT_PRIVATE_GOOGLE_CLIENT_ID="your-client-id"
+NEXT_PRIVATE_GOOGLE_CLIENT_SECRET="your-client-secret"
+```
+
+Enable Microsoft OAuth:
+
+```bash .env
+NEXT_PRIVATE_MICROSOFT_CLIENT_ID="your-client-id"
+NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET="your-client-secret"
+```
+
+### Disable Public Signup
+
+For private deployments, disable public user registration:
+
+```bash .env
+NEXT_PUBLIC_DISABLE_SIGNUP="true"
+```
+
+### Custom Database Pool
+
+For high-traffic deployments, use connection pooling with PgBouncer:
+
+```bash .env
+NEXT_PRIVATE_DATABASE_URL="postgresql://user:pass@pgbouncer:6432/documenso"
+NEXT_PRIVATE_DIRECT_DATABASE_URL="postgresql://user:pass@postgres:5432/documenso"
+```
+
+## Performance Optimization
+
+### Node.js Memory
+
+For large deployments, increase Node.js memory:
+
+```bash
+NODE_OPTIONS="--max-old-space-size=4096" npm run start
+```
+
+### Database Indexing
+
+Ensure all migrations have run to create proper indexes:
+
+```bash
+npm run prisma:migrate-deploy
+```
+
+### Reverse Proxy
+
+Use nginx or Caddy as a reverse proxy to:
+- Handle SSL/TLS termination
+- Serve static assets efficiently
+- Enable HTTP/2
+- Add rate limiting
+
+See the [Docker deployment guide](/self-hosting/getting-started/docker#reverse-proxy-setup) for reverse proxy examples.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Environment Variables" icon="gear" href="/configuration/environment-variables">
+    Complete reference of all configuration options
+  </Card>
+  <Card title="Email Configuration" icon="envelope" href="/configuration/email">
+    Configure different email providers
+  </Card>
+  <Card title="Signing Certificates" icon="certificate" href="/configuration/signing">
+    Learn about production-ready certificates
+  </Card>
+  <Card title="Monitoring" icon="chart-line" href="/operations/monitoring">
+    Set up monitoring and logging
+  </Card>
+</CardGroup>

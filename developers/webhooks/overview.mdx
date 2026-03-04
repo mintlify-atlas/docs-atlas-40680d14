@@ -1,0 +1,115 @@
+---
+title: "Webhooks Overview"
+description: "Receive real-time notifications about document events in Documenso"
+icon: "webhook"
+---
+
+Webhooks allow you to receive real-time HTTP notifications when events occur in your Documenso workspace. Instead of polling the API, Documenso will send a POST request to your configured endpoint whenever a subscribed event occurs.
+
+## How webhooks work
+
+When an event occurs in Documenso (such as a document being signed or completed), the system:
+
+1. Identifies all webhooks subscribed to that event
+2. Constructs a JSON payload with event details
+3. Sends an HTTP POST request to each webhook URL
+4. Includes a secret header for verification
+5. Logs the response for debugging
+
+## Use cases
+
+Webhooks are useful for:
+
+- **Workflow automation** - Trigger actions in your system when documents are signed
+- **Real-time notifications** - Alert users or systems immediately when events occur
+- **Data synchronization** - Keep external databases updated with document status
+- **Analytics and monitoring** - Track document lifecycle events
+- **Integration** - Connect Documenso with other tools (CRM, project management, etc.)
+
+## Available events
+
+Documenso supports the following webhook events:
+
+<CardGroup cols={2}>
+  <Card title="document.created" icon="file-plus">
+    Triggered when a new document is created
+  </Card>
+  <Card title="document.sent" icon="paper-plane">
+    Triggered when a document is sent to recipients
+  </Card>
+  <Card title="document.opened" icon="envelope-open">
+    Triggered when a recipient opens a document
+  </Card>
+  <Card title="document.signed" icon="signature">
+    Triggered when a recipient signs a document
+  </Card>
+  <Card title="document.completed" icon="circle-check">
+    Triggered when all recipients have signed
+  </Card>
+  <Card title="document.rejected" icon="circle-xmark">
+    Triggered when a recipient rejects a document
+  </Card>
+  <Card title="document.cancelled" icon="ban">
+    Triggered when a document is cancelled
+  </Card>
+  <Card title="recipient.expired" icon="clock">
+    Triggered when a recipient's signing link expires
+  </Card>
+</CardGroup>
+
+## Webhook payload structure
+
+All webhook requests include:
+
+```json
+{
+  "event": "document.completed",
+  "payload": {
+    "id": 123,
+    "title": "Contract.pdf",
+    "status": "COMPLETED",
+    "recipients": [...],
+    // ... additional document data
+  },
+  "createdAt": "2024-03-15T10:30:00.000Z",
+  "webhookEndpoint": "https://your-app.com/webhooks/documenso"
+}
+```
+
+## Security
+
+Documenso includes webhook security features:
+
+- **Secret verification** - Each webhook includes an `X-Documenso-Secret` header
+- **HTTPS only** - Production webhooks should use HTTPS endpoints
+- **Request logging** - All webhook calls are logged with response details
+
+<Warning>
+  Always verify the webhook secret to ensure requests are from Documenso. See the [Security](/developers/webhooks/security) page for implementation details.
+</Warning>
+
+## Retry behavior
+
+Documenso webhook delivery:
+
+- Expects a 2xx status code to consider delivery successful
+- Does not automatically retry failed webhooks
+- Logs all webhook calls for manual inspection and retry
+
+<Tip>
+  You can view webhook call history and manually retry failed webhooks from the Documenso dashboard.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Setup webhooks" icon="wrench" href="/developers/webhooks/setup">
+    Configure your first webhook endpoint
+  </Card>
+  <Card title="Event reference" icon="list" href="/developers/webhooks/events">
+    Explore all available events and payloads
+  </Card>
+  <Card title="Security" icon="shield" href="/developers/webhooks/security">
+    Implement webhook signature verification
+  </Card>
+</CardGroup>

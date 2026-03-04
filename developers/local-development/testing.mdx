@@ -1,0 +1,518 @@
+---
+title: Running Tests
+description: Guide to testing strategies, running E2E tests, and test development in Documenso
+---
+
+## Overview
+
+Documenso uses [Playwright](https://playwright.dev/) for end-to-end (E2E) testing. Tests are organized by type and run in parallel to ensure fast feedback during development.
+
+## Test Stack
+
+- **Framework**: Playwright 1.56.1
+- **Test Location**: `packages/app-tests/e2e/`
+- **Configuration**: `packages/app-tests/playwright.config.ts`
+- **Test Types**: API tests, UI tests, License tests
+
+## Test Organization
+
+Tests are organized into three categories:
+
+### API Tests
+
+- **Location**: `packages/app-tests/e2e/api/**/*.spec.ts`
+- **Purpose**: Test API endpoints and tRPC routes
+- **Workers**: 10 parallel workers
+- **Run faster**: No browser rendering required
+
+### UI Tests
+
+- **Location**: `packages/app-tests/e2e/**/*.spec.ts` (excluding api/ and license/)
+- **Purpose**: Test user interface and workflows
+- **Workers**: Dynamic (2-6 workers based on CPU cores)
+- **Browser**: Desktop Chrome (1920x1200 viewport)
+
+### License Tests
+
+- **Location**: `packages/app-tests/e2e/license/**/*.spec.ts`
+- **Purpose**: Test enterprise license features
+- **Workers**: 1 (serial execution due to shared license file)
+- **Browser**: Desktop Chrome
+
+## Running Tests
+
+### Quick Start
+
+<Steps>
+  <Step title="Ensure services are running">
+    Start the development environment:
+
+    ```bash
+    # Start Docker services and database
+    npm run dx
+
+    # Start the application
+    npm run dev
+    ```
+
+    The application must be running on http://localhost:3000 before running tests.
+  </Step>
+
+  <Step title="Run tests in development">
+    ```bash
+    npm run test:dev -w @documenso/app-tests
+    ```
+
+    This runs all tests against your local development server.
+  </Step>
+</Steps>
+
+### Test Commands
+
+<CodeGroup>
+```bash Development Mode
+# Run all tests
+npm run test:dev -w @documenso/app-tests
+
+# Run with UI mode (interactive)
+npm run test-ui:dev -w @documenso/app-tests
+
+# Run specific test file
+npm run test:dev -w @documenso/app-tests -- e2e/api/auth.spec.ts
+
+# Run tests matching a pattern
+npm run test:dev -w @documenso/app-tests -- --grep "document signing"
+```
+
+```bash E2E Mode (Full)
+# Run E2E tests (starts server automatically)
+npm run test:e2e -w @documenso/app-tests
+
+# Run specific test in E2E mode
+E2E_TEST_PATH=e2e/api/auth.spec.ts npm run test:e2e -w @documenso/app-tests
+```
+
+```bash Direct Playwright
+# Run with Playwright CLI directly
+cd packages/app-tests
+playwright test
+
+# Run in headed mode (see the browser)
+playwright test --headed
+
+# Run in debug mode
+playwright test --debug
+
+# Run specific project
+playwright test --project=api
+playwright test --project=ui
+```
+</CodeGroup>
+
+### Test Projects
+
+Playwright is configured with three test projects:
+
+#### API Tests Project
+
+```bash
+# Run only API tests
+playwright test --project=api
+```
+
+- Fastest tests (no browser)
+- 10 parallel workers
+- Tests HTTP endpoints and tRPC routes
+
+#### UI Tests Project
+
+```bash
+# Run only UI tests
+playwright test --project=ui
+```
+
+- Browser-based tests
+- Dynamic workers (2-6 based on CPU)
+- Tests user interactions and workflows
+
+#### License Tests Project
+
+```bash
+# Run only license tests
+playwright test --project=license
+```
+
+- Serial execution (1 worker)
+- Tests enterprise features
+- Requires license file setup
+
+## Playwright UI Mode
+
+The Playwright UI provides an interactive testing experience:
+
+<Steps>
+  <Step title="Start UI mode">
+    ```bash
+    npm run test-ui:dev -w @documenso/app-tests
+    ```
+  </Step>
+
+  <Step title="Use the interface">
+    The UI mode allows you to:
+    - Run individual tests or test suites
+    - Watch tests execute in real-time
+    - Inspect each step with screenshots
+    - Debug failed tests
+    - Time-travel through test execution
+  </Step>
+</Steps>
+
+## Writing Tests
+
+### Test File Structure
+
+Tests should follow this structure:
+
+```typescript
+import { expect, test } from '@playwright/test';
+
+test.describe('Feature Name', () => {
+  test.beforeEach(async ({ page }) => {
+    // Setup before each test
+  });
+
+  test('should perform action', async ({ page }) => {
+    // Test implementation
+    await page.goto('/path');
+    await expect(page.locator('h1')).toContainText('Expected Text');
+  });
+
+  test('should handle error case', async ({ page }) => {
+    // Error handling test
+  });
+});
+```
+
+### API Test Example
+
+```typescript
+import { expect, test } from '@playwright/test';
+
+test.describe('API: Authentication', () => {
+  test('POST /api/auth/signup should create user', async ({ request }) => {
+    const response = await request.post('/api/auth/signup', {
+      data: {
+        email: 'test@example.com',
+        password: 'SecurePassword123',
+        name: 'Test User',
+      },
+    });
+
+    expect(response.ok()).toBeTruthy();
+    const body = await response.json();
+    expect(body).toHaveProperty('id');
+    expect(body.email).toBe('test@example.com');
+  });
+});
+```
+
+### UI Test Example
+
+```typescript
+import { expect, test } from '@playwright/test';
+
+test.describe('Document Signing', () => {
+  test('should complete signing workflow', async ({ page }) => {
+    // Navigate to sign page
+    await page.goto('/sign/abc123');
+
+    // Fill in signature field
+    await page.locator('[data-testid="signature-canvas"]').click();
+    await page.locator('[data-testid="confirm-signature"]').click();
+
+    // Submit
+    await page.locator('button:has-text("Complete")').click();
+
+    // Verify success
+    await expect(page.locator('text=Document signed successfully')).toBeVisible();
+  });
+});
+```
+
+## Test Configuration
+
+The Playwright configuration is located at `packages/app-tests/playwright.config.ts`.
+
+### Key Configuration Options
+
+```typescript
+{
+  testDir: './e2e',
+  fullyParallel: true,
+  workers: 10, // For API tests
+  maxFailures: process.env.CI ? 1 : undefined,
+  retries: process.env.CI ? 4 : 1,
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'retain-on-failure',
+    video: 'retain-on-failure',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
+  },
+  timeout: 60_000,
+}
+```
+
+### Timeouts
+
+- **Test timeout**: 60 seconds (entire test)
+- **Action timeout**: 15 seconds (individual actions)
+- **Navigation timeout**: 30 seconds (page navigation)
+
+### Retries
+
+- **CI**: 4 retries on failure
+- **Local**: 1 retry on failure
+
+### Trace & Video
+
+Traces and videos are captured on test failures for debugging:
+
+```bash
+# View test report with traces
+npx playwright show-report
+```
+
+## Environment Variables for Tests
+
+Test-specific environment variables are defined in `.env`:
+
+```bash
+# E2E Test Configuration
+E2E_TEST_AUTHENTICATE_USERNAME="Test User"
+E2E_TEST_AUTHENTICATE_USER_EMAIL="testuser@mail.com"
+E2E_TEST_AUTHENTICATE_USER_PASSWORD="test_Password123"
+
+# Disable rate limiting for tests (optional)
+DANGEROUS_BYPASS_RATE_LIMITS=true
+```
+
+## Test Helpers and Fixtures
+
+Common test utilities and fixtures should be created for reusable functionality:
+
+### Authentication Fixture Example
+
+```typescript
+import { test as base } from '@playwright/test';
+
+type Fixtures = {
+  authenticatedPage: Page;
+};
+
+export const test = base.extend<Fixtures>({
+  authenticatedPage: async ({ page }, use) => {
+    // Login
+    await page.goto('/signin');
+    await page.fill('[name="email"]', process.env.E2E_TEST_AUTHENTICATE_USER_EMAIL);
+    await page.fill('[name="password"]', process.env.E2E_TEST_AUTHENTICATE_USER_PASSWORD);
+    await page.click('button[type="submit"]');
+    
+    await page.waitForURL('/documents');
+    
+    await use(page);
+  },
+});
+```
+
+Usage:
+
+```typescript
+import { test, expect } from './fixtures/auth';
+
+test('should access authenticated route', async ({ authenticatedPage }) => {
+  await authenticatedPage.goto('/settings');
+  await expect(authenticatedPage.locator('h1')).toContainText('Settings');
+});
+```
+
+## Debugging Tests
+
+### Debugging Failed Tests
+
+<Steps>
+  <Step title="Run in debug mode">
+    ```bash
+    npx playwright test --debug
+    ```
+  </Step>
+
+  <Step title="Use Playwright Inspector">
+    The Playwright Inspector allows you to:
+    - Step through test execution
+    - Inspect page state
+    - View console logs
+    - Modify selectors in real-time
+  </Step>
+
+  <Step title="View traces">
+    After a test failure:
+
+    ```bash
+    npx playwright show-report
+    ```
+
+    Click on the failed test to view:
+    - Screenshots at each step
+    - Network activity
+    - Console logs
+    - Test timeline
+  </Step>
+</Steps>
+
+### Common Debugging Commands
+
+```bash
+# Run with headed browser (see what's happening)
+playwright test --headed
+
+# Run a single test in debug mode
+playwright test e2e/api/auth.spec.ts --debug
+
+# Generate test code using Codegen
+playwright codegen http://localhost:3000
+
+# Show test report
+playwright show-report
+```
+
+## Continuous Integration
+
+Tests run automatically in CI/CD pipelines:
+
+### CI Command
+
+```bash
+npm run ci
+```
+
+This command:
+1. Builds the Remix application
+2. Runs all E2E tests
+
+### CI Configuration
+
+In CI environments:
+- Tests fail fast (stop on first failure)
+- 4 retries per test
+- Traces and videos captured on failure
+- Test reports uploaded as artifacts
+
+## Performance Optimization
+
+### Worker Calculation
+
+The UI test workers are calculated based on CPU cores:
+
+```typescript
+function calculateWorkers() {
+  const total = os.cpus().length;
+  // Reserve 2 cores for the system
+  const usable = Math.max(total - 2, 1);
+  // 1 worker per 2 cores, minimum 1
+  const workers = Math.max(Math.floor(usable / 2), 1);
+  // Max 6 workers
+  return Math.min(workers, 6);
+}
+```
+
+### Test Isolation
+
+Each test runs in isolation:
+- Separate browser context
+- Clean database state (via test fixtures)
+- No shared state between tests
+
+## Best Practices
+
+### Test Writing
+
+1. **Use data-testid attributes** for stable selectors:
+   ```typescript
+   await page.locator('[data-testid="submit-button"]').click();
+   ```
+
+2. **Wait for explicit conditions**:
+   ```typescript
+   await expect(page.locator('text=Success')).toBeVisible();
+   ```
+
+3. **Avoid hard-coded waits**:
+   ```typescript
+   // Bad
+   await page.waitForTimeout(5000);
+   
+   // Good
+   await page.waitForURL('/dashboard');
+   ```
+
+4. **Clean up test data**:
+   ```typescript
+   test.afterEach(async ({ page }) => {
+     // Delete test documents
+   });
+   ```
+
+### Test Organization
+
+1. Group related tests in `describe` blocks
+2. Use descriptive test names
+3. Keep tests focused and atomic
+4. Share setup logic via fixtures
+
+## Troubleshooting
+
+### Tests Timing Out
+
+Increase timeouts for slow operations:
+
+```typescript
+test('slow operation', async ({ page }) => {
+  test.setTimeout(120_000); // 2 minutes
+  
+  await page.goto('/slow-page');
+});
+```
+
+### Flaky Tests
+
+1. Add explicit waits:
+   ```typescript
+   await expect(element).toBeVisible();
+   ```
+
+2. Disable animations:
+   The config already disables animations via cookie.
+
+3. Use retry logic for network requests:
+   ```typescript
+   await expect(async () => {
+     const response = await request.get('/api/status');
+     expect(response.ok()).toBeTruthy();
+   }).toPass();
+   ```
+
+### Browser Not Found
+
+Install Playwright browsers:
+
+```bash
+npx playwright install
+```
+
+## Next Steps
+
+- [Local Development Setup](/developers/local-development/setup)
+- [Database Setup](/developers/local-development/database)
+- [Using Docker](/developers/local-development/docker)
+- [Playwright Documentation](https://playwright.dev/)

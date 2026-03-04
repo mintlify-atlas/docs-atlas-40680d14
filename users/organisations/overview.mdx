@@ -1,0 +1,347 @@
+---
+title: Organizations Overview
+description: Learn about organizations and team collaboration in Documenso
+---
+
+## What are Organizations?
+
+Organizations in Documenso are collaborative workspaces that allow teams to work together on document signing workflows. They provide centralized management, billing, and settings for your entire team.
+
+## Organization Structure
+
+Documenso uses a hierarchical structure:
+
+```
+Organization
+  ├── Teams
+  │   ├── Team Members
+  │   ├── Documents
+  │   └── Templates
+  ├── Organization Members
+  ├── Groups
+  └── Settings
+```
+
+### Organizations
+
+The top-level entity:
+- Contains multiple teams
+- Manages billing and subscriptions
+- Sets organization-wide policies
+- Controls member access
+
+### Teams
+
+Work units within an organization:
+- Department teams (Sales, HR, Legal)
+- Project teams
+- Regional teams
+- Each team has its own documents and templates
+
+### Members
+
+People who belong to the organization:
+- Can be part of multiple teams
+- Have organization-level roles
+- Assigned to groups for access control
+
+## Organization Types
+
+### Personal Organization
+
+Every user automatically gets a personal organization:
+- Individual workspace
+- Single-user setup
+- Personal billing
+- Can upgrade to full organization
+
+### Organization
+
+Full organization for teams:
+- Multiple teams
+- Multiple members
+- Organization-wide settings
+- Advanced features and controls
+
+## Benefits of Organizations
+
+### Centralized Management
+
+- **Single Dashboard**: Manage all teams and members from one place
+- **Unified Settings**: Apply policies across all teams
+- **Consolidated Billing**: One subscription for the entire organization
+- **User Management**: Add/remove members centrally
+
+### Collaboration
+
+- **Team Workspaces**: Separate spaces for different departments
+- **Shared Templates**: Organization-wide template libraries
+- **Document Visibility**: Control who can see what documents
+- **Member Groups**: Organize members by role or department
+
+### Security and Compliance
+
+- **Single Sign-On (SSO)**: Centralized authentication
+- **Access Controls**: Role-based permissions
+- **Audit Trails**: Track all organization activities
+- **Data Retention**: Organization-wide policies
+
+### Branding
+
+- **Custom Branding**: Apply your brand to documents and emails
+- **Custom Domains**: Use your email domain for sending
+- **Brand Consistency**: Uniform appearance across all documents
+
+## Creating an Organization
+
+<Steps>
+  <Step title="Navigate to Settings">
+    Go to your settings page and click on **Organizations**.
+  </Step>
+
+  <Step title="Create Organization">
+    Click **Create Organization** button.
+  </Step>
+
+  <Step title="Enter Details">
+    Provide:
+    - Organization name
+    - Organization URL (subdomain)
+    - Organization type
+  </Step>
+
+  <Step title="Configure Settings">
+    Set up initial settings for your organization.
+  </Step>
+</Steps>
+
+### Organization URL
+
+Your organization gets a unique URL:
+- Format: `/o/your-org-name`
+- Used for team and member access
+- Must be unique across Documenso
+- Can include letters, numbers, and hyphens
+
+<Note>
+  Choose your organization URL carefully. It cannot be changed after creation.
+</Note>
+
+## Organization Roles
+
+Members can have different roles with varying permissions:
+
+### Admin
+
+Full organization control:
+- ✅ Manage all organization settings
+- ✅ Create and manage teams
+- ✅ Add/remove members
+- ✅ Configure billing and subscription
+- ✅ Set up SSO and security
+- ✅ Access all documents and templates
+- ✅ Manage integrations and API tokens
+
+### Manager
+
+Mid-level management:
+- ✅ Create and manage their teams
+- ✅ Add members to their teams
+- ✅ Access team documents and templates
+- ✅ Configure team settings
+- ❌ Cannot modify organization-wide settings
+- ❌ Cannot manage billing
+
+### Member
+
+Standard user access:
+- ✅ Access assigned teams
+- ✅ Create and send documents
+- ✅ Use templates
+- ✅ View documents based on visibility settings
+- ❌ Cannot create teams
+- ❌ Cannot modify organization settings
+- ❌ Limited administrative functions
+
+## Organization vs. Team Settings
+
+Settings can be configured at two levels:
+
+### Organization-Level Settings
+
+Apply to all teams by default:
+- Document visibility defaults
+- Email branding and settings
+- Security policies
+- Signature method availability
+- Expiration periods
+- Language and timezone
+
+### Team-Level Settings
+
+Can override organization settings:
+- Team-specific branding
+- Custom email addresses
+- Team visibility preferences
+- Team-specific defaults
+
+<Note>
+  Team settings that are not explicitly set inherit from organization settings.
+</Note>
+
+## Organization Features
+
+### Member Management
+
+Add and manage organization members:
+- Invite members via email
+- Assign organization roles
+- Add members to teams
+- Create member groups
+- Remove or suspend members
+
+### Team Management
+
+Create and organize teams:
+- Multiple teams per organization
+- Team-specific workspaces
+- Team member assignments
+- Team settings and preferences
+
+### Groups
+
+Organize members using groups:
+- Department groups (HR, Sales, Legal)
+- Role-based groups
+- Project groups
+- Assign groups to teams with specific roles
+
+### Single Sign-On (SSO)
+
+Centralized authentication:
+- OIDC provider integration
+- Automatic user provisioning
+- Domain-based auto-join
+- Enhanced security
+
+### Custom Email Domains
+
+Use your domain for sending:
+- Professional email appearance
+- Custom sender addresses
+- DKIM authentication
+- Domain verification
+
+### Branding
+
+Customize appearance:
+- Company logo
+- Brand colors
+- Custom company details
+- Branded email templates
+
+### Subscription Management
+
+Centralized billing:
+- One subscription for organization
+- Member and team limits
+- Feature access control
+- Usage tracking
+
+## Getting Started with Organizations
+
+### For Organization Admins
+
+<Steps>
+  <Step title="Create Organization">
+    Set up your organization with name and URL.
+  </Step>
+
+  <Step title="Configure Settings">
+    Set organization-wide defaults and policies.
+  </Step>
+
+  <Step title="Add Members">
+    Invite team members to join your organization.
+  </Step>
+
+  <Step title="Create Teams">
+    Set up teams for different departments or projects.
+  </Step>
+
+  <Step title="Assign Members">
+    Add members to appropriate teams with correct roles.
+  </Step>
+
+  <Step title="Set Up SSO (Optional)">
+    Configure Single Sign-On for enhanced security.
+  </Step>
+</Steps>
+
+### For Members
+
+Joining an organization:
+
+1. **Receive Invite**: Get invitation email from admin
+2. **Accept Invite**: Click link in email to join
+3. **Set Up Account**: Create account or sign in
+4. **Access Teams**: Navigate to your team workspaces
+5. **Start Working**: Create and manage documents
+
+## Organization Best Practices
+
+### Structure
+
+- **Align with company structure**: Mirror your organizational chart
+- **Clear team purposes**: Each team should have a defined purpose
+- **Appropriate sizing**: Don't create too many small teams
+- **Regular reviews**: Audit team structure periodically
+
+### Member Management
+
+- **Principle of least privilege**: Give members minimum necessary access
+- **Regular audits**: Review member access quarterly
+- **Prompt removal**: Remove members when they leave
+- **Clear role assignments**: Ensure everyone has appropriate roles
+
+### Security
+
+- **Enable SSO**: Use SSO for centralized authentication
+- **Require 2FA**: Encourage or require two-factor authentication
+- **Audit logs**: Review security audit logs regularly
+- **Access reviews**: Periodically review who has access to what
+
+### Settings
+
+- **Consistent policies**: Use organization-wide settings where possible
+- **Document policies**: Write down your organization's document policies
+- **Communication**: Ensure all members understand policies
+- **Regular updates**: Review and update settings as needed
+
+## Switching Between Organizations
+
+If you're a member of multiple organizations:
+
+1. Click your profile or organization name
+2. Select **Switch Organization**
+3. Choose the organization to switch to
+4. You'll see that organization's teams and documents
+
+## Organization Limits
+
+Limits based on your subscription:
+
+- **Team Count**: Maximum number of teams
+- **Member Count**: Maximum number of members
+- **Document Count**: Documents per month/year
+- **Storage**: Total storage for documents
+
+<Note>
+  Check your organization's subscription page for specific limits and usage.
+</Note>
+
+## Next Steps
+
+- [Set up teams within your organization](/users/organisations/teams)
+- [Configure Single Sign-On](/users/organisations/single-sign-on)
+- [Learn about organization settings](/users/organisations/overview)

@@ -1,80 +1,275 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start Guide"
+description: "Get your first document signed in minutes with Documenso"
 ---
 
-## Get started in three steps
+This guide will walk you through creating your Documenso account and sending your first document for signature. You'll be up and running in just a few minutes.
 
-Get your documentation site running locally and make your first customization.
+## Create Your Account
 
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Sign Up">
+    Navigate to the signup page at `https://app.documenso.com/signup` (or your self-hosted instance URL).
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    You can sign up using:
+    - **Email and password** (includes creating your signature during signup)
+    - **Google SSO** (if enabled)
+    - **Microsoft SSO** (if enabled)
+    - **OIDC SSO** (if enabled)
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    <Note>
+      When signing up with email and password, you'll be asked to create your signature during the registration process. This signature will be used as your default when signing documents.
+    </Note>
+  </Step>
+  
+  <Step title="Verify Your Email">
+    After signing up, you'll receive a verification email. Click the link in the email to verify your account.
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    You'll be redirected to the unverified account page (`/unverified-account`) until you complete email verification.
+  </Step>
+  
+  <Step title="Complete Setup">
+    Once verified, you'll be directed to your dashboard where you can start sending documents.
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## Send Your First Document
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Now that your account is set up, let's send a document for signature.
 
-### Step 3: Go live
+<Steps>
+  <Step title="Upload a Document">
+    From your dashboard, you have two options:
+    
+    1. **Drag and drop** a PDF file directly onto the documents page
+    2. Click the upload button to select a file from your computer
+    
+    Once uploaded, your document will be created in **Draft** status and you'll be taken to the document editor.
+    
+    <Note>
+      Documenso currently supports PDF files. Make sure your document is in PDF format before uploading.
+    </Note>
+  </Step>
+  
+  <Step title="Add Recipients">
+    In the document editor, add recipients who need to sign or view your document:
+    
+    1. Click **"Add Recipient"** or similar button
+    2. Enter the recipient's email address
+    3. Optionally add their name
+    4. Select their role:
+       - **Signer**: Will sign the document (most common)
+       - **Viewer**: Can view but not sign
+       - **Approver**: Must approve before proceeding
+       - **CC**: Receives a copy for records
+       - **Assistant**: Can help manage the signing process
+    
+    You can add multiple recipients. If you need them to sign in a specific order, enable sequential signing in document settings.
+    
+    <Tip>
+      For simple use cases, most recipients will be **Signers**. You can add CC recipients to keep stakeholders informed without requiring their signature.
+    </Tip>
+  </Step>
+  
+  <Step title="Place Signature Fields">
+    Now you'll place fields on the document where recipients need to take action:
+    
+    1. Select a recipient from the sidebar
+    2. Choose a field type (Signature, Initials, Name, Email, Date, Text, etc.)
+    3. Click on the document where you want to place the field
+    4. Resize and position the field as needed
+    5. Repeat for all required fields
+    
+    Common field combinations:
+    - **Standard signature block**: Signature + Name + Date
+    - **Initial multiple pages**: Initials field on each page
+    - **Form completion**: Text, Number, Checkbox, Dropdown fields
+    
+    <Note>
+      Each field is assigned to a specific recipient. Make sure you've selected the correct recipient before placing fields.
+    </Note>
+  </Step>
+  
+  <Step title="Review Document Settings (Optional)">
+    Before sending, you can configure additional settings:
+    
+    - **Sequential signing**: Recipients sign in a specific order
+    - **Signing authentication**: Require account login or 2FA
+    - **Expiration date**: Set when recipient links expire
+    - **Redirect URL**: Where recipients go after signing
+    - **Signature options**: Enable/disable drawn, typed, or uploaded signatures
+    
+    These settings are optional—the defaults work well for most documents.
+  </Step>
+  
+  <Step title="Send the Document">
+    Once you've added all recipients and fields:
+    
+    1. Review everything one final time
+    2. Click **"Send Document"** or similar button
+    3. The document status changes from **Draft** to **Pending**
+    4. Recipients receive email notifications with secure signing links
+    
+    <Note>
+      Once sent, you cannot edit the document or fields. If you need to make changes, you'll need to cancel and create a new document.
+    </Note>
+  </Step>
+</Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Signing a Document (Recipient View)
 
-## Next steps
+When someone sends you a document to sign, here's what the process looks like:
 
-Now that you have your docs running, explore these key features:
+<Steps>
+  <Step title="Receive Email Notification">
+    You'll receive an email with a subject like "Please sign [Document Name]". The email includes:
+    - Document title
+    - Sender's name
+    - A secure signing link
+  </Step>
+  
+  <Step title="Open the Document">
+    Click the link in the email to access the document. You'll see:
+    - A preview of the PDF
+    - All fields you need to complete highlighted
+    - Information about other recipients (if any)
+    
+    The signing page is accessible at `/sign/[token]` where the token is a unique identifier for your signing session.
+  </Step>
+  
+  <Step title="Complete Required Fields">
+    Click on each highlighted field to complete it:
+    
+    - **Signature fields**: Draw, type, or upload your signature
+    - **Initials**: Provide your initials
+    - **Name/Email**: Auto-filled with your information
+    - **Date**: Auto-filled with current date
+    - **Text/Number fields**: Enter the requested information
+    - **Checkboxes/Radio/Dropdown**: Make your selections
+  </Step>
+  
+  <Step title="Submit Your Signature">
+    After completing all required fields:
+    
+    1. Review the document one final time
+    2. Click **"Complete"** or **"Sign Document"**
+    3. You'll see a confirmation screen
+    4. Receive a copy of the signed document via email
+    
+    The document owner also receives a notification that you've signed.
+  </Step>
+</Steps>
 
-<CardGroup cols={2}>
+## Track Document Progress
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+After sending a document, you can track its progress:
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+<Steps>
+  <Step title="View Documents">
+    Navigate to your Documents page at `/t/[team-url]/documents` to see all your documents.
+  </Step>
+  
+  <Step title="Filter by Status">
+    Use the tabs to filter documents:
+    - **Inbox**: Documents sent to you (in organizations)
+    - **Pending**: Awaiting signatures
+    - **Completed**: Fully signed
+    - **Draft**: Not yet sent
+    - **All**: View everything
+  </Step>
+  
+  <Step title="View Document Details">
+    Click on a document to see:
+    - Current status of each recipient
+    - When the document was sent
+    - Who has signed and who hasn't
+    - Audit logs showing all actions taken
+  </Step>
+</Steps>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+## What Happens When Complete?
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+When all recipients have signed:
 
-</CardGroup>
+1. Document status changes to **Completed**
+2. All signers receive the final signed PDF via email
+3. The sender receives a completion notification
+4. A certificate of completion is generated
+5. Audit logs are finalized and available for download
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Completed documents cannot be modified. They serve as the legal record of the agreement.
 </Note>
+
+## Common Workflows
+
+Here are some common use cases and how to handle them:
+
+<AccordionGroup>
+  <Accordion title="Multiple Signers (No Specific Order)">
+    1. Add all signers as recipients with role **Signer**
+    2. Leave sequential signing disabled (default)
+    3. All recipients receive emails simultaneously
+    4. They can sign in any order
+    5. Document completes when the last person signs
+  </Accordion>
+  
+  <Accordion title="Sequential Signing (Specific Order)">
+    1. Add recipients in the order they should sign
+    2. Enable **Sequential signing** in document settings
+    3. Assign signing order numbers to each recipient
+    4. Only the first recipient receives an email initially
+    5. After they sign, the next recipient is notified
+    6. Process continues until all have signed
+  </Accordion>
+  
+  <Accordion title="Send Copies to Stakeholders">
+    1. Add signers as usual with role **Signer**
+    2. Add stakeholders with role **CC**
+    3. CC recipients receive the final signed document
+    4. They don't need to take any action
+  </Accordion>
+  
+  <Accordion title="Reusable Documents with Templates">
+    1. Create your document and add all fields
+    2. Instead of sending, save it as a **Template**
+    3. Navigate to Templates page at `/t/[team-url]/templates`
+    4. Next time, create a document from the template
+    5. Recipient information carries over if stored
+    6. Send immediately without recreating fields
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you've sent your first document, explore more features:
+
+<CardGroup cols={2}>
+  <Card title="Create Templates" icon="file-lines">
+    Save time by creating templates for frequently sent documents
+  </Card>
+  
+  <Card title="Set Up Teams" icon="users">
+    Collaborate with teammates and share documents within your organization
+  </Card>
+  
+  <Card title="Configure Webhooks" icon="webhook">
+    Automate workflows by receiving notifications when documents are signed
+  </Card>
+  
+  <Card title="Organize with Folders" icon="folder">
+    Keep your documents organized in folders by project or category
+  </Card>
+</CardGroup>
+
+## Need Help?
+
+If you run into any issues:
+
+- Check the [Documenso Discord](https://documen.so/discord) community
+- Review the [GitHub Issues](https://github.com/documenso/documenso/issues) for known problems
+- Visit the [Documenso website](https://documenso.com) for additional resources
+
+<Tip>
+  Most common questions are answered quickly in the Discord community. The Documenso team and other users are active and helpful!
+</Tip>

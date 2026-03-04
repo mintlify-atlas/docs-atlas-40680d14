@@ -1,0 +1,449 @@
+---
+title: Environment Variables Reference
+description: Complete reference of all environment variables for configuring your self-hosted Documenso instance
+---
+
+This page provides a comprehensive reference of all environment variables available for configuring your self-hosted Documenso instance.
+
+## Core Configuration
+
+### Authentication
+
+<ParamField path="NEXTAUTH_SECRET" type="string" required>
+  Secret key used by NextAuth.js for session encryption. Must be a random string.
+  
+  ```bash
+  NEXTAUTH_SECRET="your-random-secret-here"
+  ```
+</ParamField>
+
+### Encryption
+
+<ParamField path="NEXT_PRIVATE_ENCRYPTION_KEY" type="string" required>
+  Application key for symmetric encryption and decryption. **Must be a random string of at least 32 characters.**
+  
+  ```bash
+  NEXT_PRIVATE_ENCRYPTION_KEY="your-32-character-encryption-key"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY" type="string" required>
+  Secondary encryption key for key rotation. **Must be a random string of at least 32 characters.**
+  
+  ```bash
+  NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY="your-32-character-secondary-key"
+  ```
+</ParamField>
+
+<Warning>
+  Keep your encryption keys secure and never commit them to version control. These keys protect sensitive document data.
+</Warning>
+
+### URLs
+
+<ParamField path="NEXT_PUBLIC_WEBAPP_URL" type="string" required>
+  The public URL where your Documenso instance is accessible.
+  
+  ```bash
+  NEXT_PUBLIC_WEBAPP_URL="https://documenso.example.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_INTERNAL_WEBAPP_URL" type="string" default="http://localhost:3000">
+  URL used by the web app to request itself (e.g., for local background jobs). Useful in containerized environments.
+  
+  ```bash
+  NEXT_PRIVATE_INTERNAL_WEBAPP_URL="http://localhost:3000"
+  ```
+</ParamField>
+
+### Server
+
+<ParamField path="PORT" type="number" default="3000">
+  The port the server will listen on.
+  
+  ```bash
+  PORT=3000
+  ```
+</ParamField>
+
+## Database Configuration
+
+<ParamField path="NEXT_PRIVATE_DATABASE_URL" type="string" required>
+  PostgreSQL connection string for the database. Used for connection pooling.
+  
+  ```bash
+  NEXT_PRIVATE_DATABASE_URL="postgres://user:password@localhost:5432/documenso"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_DIRECT_DATABASE_URL" type="string" required>
+  Direct PostgreSQL connection string for migrations and operations that don't work with connection pools.
+  
+  ```bash
+  NEXT_PRIVATE_DIRECT_DATABASE_URL="postgres://user:password@localhost:5432/documenso"
+  ```
+</ParamField>
+
+<Info>
+  When using services like Supabase or connection poolers (PgBouncer), you'll need separate URLs for pooled and direct connections.
+</Info>
+
+## OAuth Providers (Optional)
+
+### Google OAuth
+
+<ParamField path="NEXT_PRIVATE_GOOGLE_CLIENT_ID" type="string">
+  Google OAuth client ID. See [Setting up OAuth providers](https://docs.documenso.com/developers/self-hosting/setting-up-oauth-providers#google-oauth-gmail).
+  
+  ```bash
+  NEXT_PRIVATE_GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_GOOGLE_CLIENT_SECRET" type="string">
+  Google OAuth client secret.
+  
+  ```bash
+  NEXT_PRIVATE_GOOGLE_CLIENT_SECRET="your-client-secret"
+  ```
+</ParamField>
+
+### Microsoft OAuth
+
+<ParamField path="NEXT_PRIVATE_MICROSOFT_CLIENT_ID" type="string">
+  Microsoft OAuth (Azure AD) client ID. See [Setting up OAuth providers](https://docs.documenso.com/developers/self-hosting/setting-up-oauth-providers#microsoft-oauth-azure-ad).
+  
+  ```bash
+  NEXT_PRIVATE_MICROSOFT_CLIENT_ID="your-client-id"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET" type="string">
+  Microsoft OAuth client secret.
+  
+  ```bash
+  NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET="your-client-secret"
+  ```
+</ParamField>
+
+### Generic OIDC Provider
+
+<ParamField path="NEXT_PRIVATE_OIDC_WELL_KNOWN" type="string">
+  OpenID Connect discovery endpoint URL.
+  
+  ```bash
+  NEXT_PRIVATE_OIDC_WELL_KNOWN="https://auth.example.com/.well-known/openid-configuration"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_OIDC_CLIENT_ID" type="string">
+  OIDC client ID.
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_OIDC_CLIENT_SECRET" type="string">
+  OIDC client secret.
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_OIDC_PROVIDER_LABEL" type="string" default="OIDC">
+  Display label for the OIDC provider on the login page.
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_OIDC_SKIP_VERIFY" type="string">
+  Set to `"true"` to skip SSL certificate verification (not recommended for production).
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_OIDC_PROMPT" type="string" default="login">
+  Specifies the prompt parameter for OIDC signin. Set to empty string to omit the prompt parameter.
+  
+  See: [OpenID Connect OAuth2 Prompts](https://www.cerberauth.com/blog/openid-connect-oauth2-prompts/)
+</ParamField>
+
+## Document Signing Configuration
+
+See the [Signing Certificate](/self-hosting/configuration/signing-certificate/overview) section for detailed configuration.
+
+<ParamField path="NEXT_PRIVATE_SIGNING_TRANSPORT" type="string" default="local">
+  The transport to use for document signing.
+  
+  **Options:**
+  - `local` - File-based signing with .p12 certificate (default)
+  - `gcloud-hsm` - Google Cloud KMS signing
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_TRANSPORT="local"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY" type="string">
+  Comma-separated list of timestamp authority URLs for PDF signing. Enables Long-Term Validation (LTV) and archival timestamps.
+  
+  ```bash
+  NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY="http://timestamp.digicert.com,http://timestamp.globalsign.com/tsa/r6advanced1"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PUBLIC_SIGNING_CONTACT_INFO" type="string">
+  Contact info to embed in PDF signatures. Defaults to the webapp URL.
+  
+  ```bash
+  NEXT_PUBLIC_SIGNING_CONTACT_INFO="support@example.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER" type="string">
+  Set to `"true"` to use the legacy `adbe.pkcs7.detached` subfilter instead of `ETSI.CAdES.detached`.
+  
+  ```bash
+  NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER="false"
+  ```
+</ParamField>
+
+## Storage Configuration
+
+See [Storage Configuration](/self-hosting/configuration/advanced/storage) for detailed setup.
+
+<ParamField path="NEXT_PUBLIC_UPLOAD_TRANSPORT" type="string" default="database">
+  Defines the storage transport to use.
+  
+  **Options:**
+  - `database` - Store files in PostgreSQL (default, suitable for small deployments)
+  - `s3` - Store files in S3 or S3-compatible storage
+  
+  ```bash
+  NEXT_PUBLIC_UPLOAD_TRANSPORT="s3"
+  ```
+</ParamField>
+
+## Email Configuration
+
+See [Email Configuration](/self-hosting/configuration/advanced/email) for detailed setup.
+
+<ParamField path="NEXT_PRIVATE_SMTP_TRANSPORT" type="string" default="smtp-auth">
+  Defines the transport to use for sending emails.
+  
+  **Options:**
+  - `smtp-auth` - Standard SMTP with authentication (default)
+  - `smtp-api` - SMTP with API key authentication (e.g., SendGrid)
+  - `resend` - Resend.com API
+  - `mailchannels` - MailChannels API (Cloudflare Workers)
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_FROM_NAME" type="string" required>
+  Sender name to use for the from address.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_FROM_ADDRESS" type="string" required>
+  Email address to use as the from address.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@documenso.com"
+  ```
+</ParamField>
+
+## Background Jobs
+
+See [Background Jobs Configuration](/self-hosting/configuration/advanced/background-jobs) for details.
+
+<ParamField path="NEXT_PRIVATE_JOBS_PROVIDER" type="string" default="local">
+  The background job provider to use.
+  
+  **Options:**
+  - `local` - Built-in job system using PostgreSQL (default, recommended for most deployments)
+  - `inngest` - Inngest.com for enterprise deployments
+  
+  ```bash
+  NEXT_PRIVATE_JOBS_PROVIDER="local"
+  ```
+</ParamField>
+
+## Feature Flags
+
+<ParamField path="NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT" type="number" default="5">
+  Maximum document upload size in megabytes displayed to users.
+  
+  ```bash
+  NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT=5
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PUBLIC_FEATURE_BILLING_ENABLED" type="string">
+  Set to enable billing features (requires Stripe configuration).
+  
+  ```bash
+  NEXT_PUBLIC_FEATURE_BILLING_ENABLED="true"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PUBLIC_DISABLE_SIGNUP" type="string">
+  Set to `"true"` to disable user signups through the /signup page.
+  
+  ```bash
+  NEXT_PUBLIC_DISABLE_SIGNUP="true"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS" type="boolean" default="false">
+  Set to `true` to use internal webapp URL in browserless requests.
+  
+  ```bash
+  NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS=false
+  ```
+</ParamField>
+
+## Enterprise Features
+
+<ParamField path="NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY" type="string">
+  License key to enable enterprise features for self-hosted instances.
+  
+  ```bash
+  NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY="your-license-key"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SES_ACCESS_KEY_ID" type="string">
+  AWS SES access key ID for email domain verification (Enterprise only).
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SES_SECRET_ACCESS_KEY" type="string">
+  AWS SES secret access key for email domain verification (Enterprise only).
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SES_REGION" type="string">
+  AWS SES region for email domain verification (Enterprise only).
+</ParamField>
+
+## Payment Processing (Stripe)
+
+<ParamField path="NEXT_PRIVATE_STRIPE_API_KEY" type="string">
+  Stripe API key for payment processing.
+  
+  ```bash
+  NEXT_PRIVATE_STRIPE_API_KEY="sk_live_..."
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_STRIPE_WEBHOOK_SECRET" type="string">
+  Stripe webhook secret for verifying webhook events.
+  
+  ```bash
+  NEXT_PRIVATE_STRIPE_WEBHOOK_SECRET="whsec_..."
+  ```
+</ParamField>
+
+## AI Features (Google Vertex AI)
+
+<ParamField path="GOOGLE_VERTEX_PROJECT_ID" type="string">
+  Google Cloud Project ID for Vertex AI integration.
+  
+  ```bash
+  GOOGLE_VERTEX_PROJECT_ID="your-project-id"
+  ```
+</ParamField>
+
+<ParamField path="GOOGLE_VERTEX_LOCATION" type="string" default="global">
+  Google Cloud region for Vertex AI.
+  
+  ```bash
+  GOOGLE_VERTEX_LOCATION="us-central1"
+  ```
+</ParamField>
+
+<ParamField path="GOOGLE_VERTEX_API_KEY" type="string">
+  API key for Google Vertex AI (Gemini). Get your key from the [Vertex AI Studio Settings](https://console.cloud.google.com/vertex-ai/studio/settings/api-keys).
+  
+  ```bash
+  GOOGLE_VERTEX_API_KEY="your-api-key"
+  ```
+</ParamField>
+
+## Analytics and Telemetry
+
+<ParamField path="NEXT_PUBLIC_POSTHOG_KEY" type="string">
+  PostHog API key for analytics and feature flags. Leave blank to disable.
+  
+  ```bash
+  NEXT_PUBLIC_POSTHOG_KEY="phc_..."
+  ```
+</ParamField>
+
+<ParamField path="DOCUMENSO_DISABLE_TELEMETRY" type="string">
+  Set to `"true"` to disable anonymous telemetry for self-hosted instances.
+  
+  Telemetry helps us understand how Documenso is being used and improve the product. We only collect: app version, installation ID, and node ID. No personal data is collected.
+  
+  ```bash
+  DOCUMENSO_DISABLE_TELEMETRY="true"
+  ```
+</ParamField>
+
+## Support Integration
+
+<ParamField path="NEXT_PRIVATE_PLAIN_API_KEY" type="string">
+  API key for Plain.com support integration.
+  
+  ```bash
+  NEXT_PRIVATE_PLAIN_API_KEY="your-api-key"
+  ```
+</ParamField>
+
+## Logging
+
+<ParamField path="NEXT_PRIVATE_LOGGER_FILE_PATH" type="string">
+  File path to save logger output. If provided, stdout logging will be disabled.
+  
+  ```bash
+  NEXT_PRIVATE_LOGGER_FILE_PATH="/var/log/documenso/app.log"
+  ```
+</ParamField>
+
+## Testing and Development
+
+<Warning>
+  The following environment variables should **NEVER** be used in production environments.
+</Warning>
+
+<ParamField path="DANGEROUS_BYPASS_RATE_LIMITS" type="string">
+  Set to `"true"` to disable all rate limiting. **Only use for E2E tests.**
+  
+  ```bash
+  DANGEROUS_BYPASS_RATE_LIMITS="true"
+  ```
+</ParamField>
+
+<ParamField path="E2E_TEST_AUTHENTICATE_USERNAME" type="string">
+  Username for E2E test authentication.
+</ParamField>
+
+<ParamField path="E2E_TEST_AUTHENTICATE_USER_EMAIL" type="string">
+  Email for E2E test authentication.
+</ParamField>
+
+<ParamField path="E2E_TEST_AUTHENTICATE_USER_PASSWORD" type="string">
+  Password for E2E test authentication.
+</ParamField>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Signing Configuration" icon="file-signature" href="/self-hosting/configuration/signing-certificate/overview">
+    Configure PDF signing certificates
+  </Card>
+  <Card title="Storage Setup" icon="database" href="/self-hosting/configuration/advanced/storage">
+    Set up S3 or database storage
+  </Card>
+  <Card title="Email Configuration" icon="envelope" href="/self-hosting/configuration/advanced/email">
+    Configure email delivery
+  </Card>
+  <Card title="Background Jobs" icon="clock" href="/self-hosting/configuration/advanced/background-jobs">
+    Set up background job processing
+  </Card>
+</CardGroup>

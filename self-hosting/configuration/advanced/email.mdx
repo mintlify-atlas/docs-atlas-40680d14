@@ -1,0 +1,488 @@
+---
+title: Email Configuration
+description: Configure email delivery using SMTP, Resend, MailChannels, or other providers
+---
+
+Documenso sends emails for signing invitations, notifications, and account management. You can configure email delivery using various providers.
+
+## Email Transports
+
+Documenso supports four email transport methods:
+
+- **smtp-auth** - Standard SMTP with username/password (default)
+- **smtp-api** - SMTP with API key (e.g., SendGrid, Postmark)
+- **resend** - Resend.com API
+- **mailchannels** - MailChannels API (Cloudflare Workers)
+
+## Required Configuration
+
+Regardless of the transport, you must configure the sender information:
+
+<ParamField path="NEXT_PRIVATE_SMTP_FROM_NAME" type="string" required>
+  Sender name displayed in emails.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_FROM_ADDRESS" type="string" required>
+  Email address used as the sender.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@documenso.com"
+  ```
+</ParamField>
+
+## SMTP with Authentication (Default)
+
+Use standard SMTP with username and password. Works with most email providers.
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_SMTP_TRANSPORT" type="string" default="smtp-auth">
+  Set to `"smtp-auth"` for standard SMTP.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_HOST" type="string" default="127.0.0.1">
+  SMTP server hostname.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_HOST="smtp.gmail.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_PORT" type="number" default="587">
+  SMTP server port.
+  
+  - `587` - STARTTLS (recommended)
+  - `465` - SSL/TLS
+  - `25` - Unencrypted (not recommended)
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_PORT=587
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_USERNAME" type="string">
+  SMTP username for authentication.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_USERNAME="your-email@gmail.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_PASSWORD" type="string">
+  SMTP password for authentication.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_PASSWORD="your-app-password"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_SECURE" type="string" default="false">
+  Set to `"true"` to use SSL/TLS (port 465).
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_SECURE="true"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS" type="string" default="false">
+  Set to `"true"` to disable TLS even if the server supports STARTTLS.
+  
+  <Warning>
+    Only use this for testing. Never disable TLS in production.
+  </Warning>
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS="false"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_SERVICE" type="string">
+  Predefined service configuration (e.g., "gmail", "outlook"). Automatically configures host and port.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_SERVICE="gmail"
+  ```
+</ParamField>
+
+### Provider Examples
+
+<Tabs>
+  <Tab title="Gmail">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_SERVICE="gmail"
+    NEXT_PRIVATE_SMTP_USERNAME="your-email@gmail.com"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-app-password"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="your-email@gmail.com"
+    ```
+    
+    <Warning>
+      Use an [App Password](https://support.google.com/accounts/answer/185833), not your regular Gmail password.
+    </Warning>
+  </Tab>
+  
+  <Tab title="Outlook/Office 365">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="smtp.office365.com"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_SECURE="false"
+    NEXT_PRIVATE_SMTP_USERNAME="your-email@outlook.com"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-password"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="your-email@outlook.com"
+    ```
+  </Tab>
+  
+  <Tab title="Amazon SES">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="email-smtp.us-east-1.amazonaws.com"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_USERNAME="your-smtp-username"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-smtp-password"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+    ```
+    
+    <Info>
+      Create SMTP credentials in AWS Console > SES > SMTP Settings.
+    </Info>
+  </Tab>
+  
+  <Tab title="Mailgun">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="smtp.mailgun.org"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_USERNAME="postmaster@mg.example.com"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-smtp-password"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@mg.example.com"
+    ```
+  </Tab>
+</Tabs>
+
+## SMTP with API Key
+
+Some providers (SendGrid, Postmark) use API keys for SMTP authentication.
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_SMTP_TRANSPORT" type="string">
+  Set to `"smtp-api"` for API key authentication.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_TRANSPORT="smtp-api"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_HOST" type="string" required>
+  SMTP server hostname.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_HOST="smtp.sendgrid.net"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_APIKEY" type="string" required>
+  API key for authentication.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_APIKEY="SG.xxxxxxxxxxxxxxxxxxxx"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_SMTP_APIKEY_USER" type="string" default="apikey">
+  Username for SMTP authentication (usually "apikey").
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_APIKEY_USER="apikey"
+  ```
+</ParamField>
+
+### Provider Examples
+
+<Tabs>
+  <Tab title="SendGrid">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-api"
+    NEXT_PRIVATE_SMTP_HOST="smtp.sendgrid.net"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_APIKEY_USER="apikey"
+    NEXT_PRIVATE_SMTP_APIKEY="SG.xxxxxxxxxxxxxxxxxxxx"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+    ```
+  </Tab>
+  
+  <Tab title="Postmark">
+    ```bash .env
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-api"
+    NEXT_PRIVATE_SMTP_HOST="smtp.postmarkapp.com"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_APIKEY_USER="your-server-token"
+    NEXT_PRIVATE_SMTP_APIKEY="your-server-token"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+    ```
+  </Tab>
+</Tabs>
+
+## Resend
+
+[Resend](https://resend.com) provides a modern email API with excellent developer experience.
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_SMTP_TRANSPORT" type="string">
+  Set to `"resend"` to use Resend.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_TRANSPORT="resend"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_RESEND_API_KEY" type="string" required>
+  Resend API key.
+  
+  ```bash
+  NEXT_PRIVATE_RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxx"
+  ```
+</ParamField>
+
+### Complete Example
+
+```bash .env
+NEXT_PRIVATE_SMTP_TRANSPORT="resend"
+NEXT_PRIVATE_RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxx"
+NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+```
+
+<Info>
+  Resend offers a generous free tier (100 emails/day) and is easy to set up. Recommended for getting started.
+</Info>
+
+## MailChannels
+
+[MailChannels](https://www.mailchannels.com/) is designed for Cloudflare Workers and serverless environments.
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_SMTP_TRANSPORT" type="string">
+  Set to `"mailchannels"` to use MailChannels.
+  
+  ```bash
+  NEXT_PRIVATE_SMTP_TRANSPORT="mailchannels"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_MAILCHANNELS_API_KEY" type="string">
+  Optional API key for authentication.
+  
+  ```bash
+  NEXT_PRIVATE_MAILCHANNELS_API_KEY="your-api-key"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_MAILCHANNELS_ENDPOINT" type="string" default="https://api.mailchannels.net/tx/v1/send">
+  Custom endpoint if using a proxy worker.
+  
+  ```bash
+  NEXT_PRIVATE_MAILCHANNELS_ENDPOINT="https://your-worker.workers.dev/send"
+  ```
+</ParamField>
+
+### DKIM Signing (Optional)
+
+<ParamField path="NEXT_PRIVATE_MAILCHANNELS_DKIM_DOMAIN" type="string">
+  Domain for DKIM signing.
+  
+  ```bash
+  NEXT_PRIVATE_MAILCHANNELS_DKIM_DOMAIN="example.com"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_MAILCHANNELS_DKIM_SELECTOR" type="string">
+  DKIM selector.
+  
+  ```bash
+  NEXT_PRIVATE_MAILCHANNELS_DKIM_SELECTOR="mailchannels"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_MAILCHANNELS_DKIM_PRIVATE_KEY" type="string">
+  DKIM private key.
+  
+  ```bash
+  NEXT_PRIVATE_MAILCHANNELS_DKIM_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."
+  ```
+</ParamField>
+
+### Complete Example
+
+```bash .env
+NEXT_PRIVATE_SMTP_TRANSPORT="mailchannels"
+NEXT_PRIVATE_MAILCHANNELS_API_KEY="your-api-key"
+NEXT_PRIVATE_MAILCHANNELS_DKIM_DOMAIN="example.com"
+NEXT_PRIVATE_MAILCHANNELS_DKIM_SELECTOR="mailchannels"
+NEXT_PRIVATE_MAILCHANNELS_DKIM_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvQIB..."
+NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
+```
+
+<Tip>
+  MailChannels is free for Cloudflare Workers. Set up a worker to proxy requests with authentication.
+</Tip>
+
+## Testing Email Configuration
+
+After configuration, test email delivery:
+
+1. Start Documenso
+2. Create a test account or reset password
+3. Check that you receive the email
+4. Verify the sender name and address
+
+### Testing with Mailpit (Development)
+
+For local development, use [Mailpit](https://github.com/axllent/mailpit) to catch all outgoing emails:
+
+```yaml docker-compose.yml
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+```
+
+```bash .env
+NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+NEXT_PRIVATE_SMTP_HOST="localhost"
+NEXT_PRIVATE_SMTP_PORT=1025
+NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS="true"
+NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@documenso.local"
+```
+
+Access the web UI at `http://localhost:8025` to view sent emails.
+
+## Email Deliverability Best Practices
+
+<Steps>
+  <Step title="Configure SPF Records">
+    Add an SPF record to your domain's DNS:
+    
+    ```dns
+    example.com. IN TXT "v=spf1 include:_spf.google.com ~all"
+    ```
+    
+    Replace with your provider's SPF record.
+  </Step>
+  
+  <Step title="Configure DKIM">
+    Enable DKIM signing in your email provider. Add the DKIM DNS records provided by your provider.
+  </Step>
+  
+  <Step title="Configure DMARC">
+    Add a DMARC policy to your domain:
+    
+    ```dns
+    _dmarc.example.com. IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com"
+    ```
+  </Step>
+  
+  <Step title="Use a Dedicated Domain">
+    Send emails from a dedicated subdomain (e.g., `mail.example.com`) to protect your main domain's reputation.
+  </Step>
+  
+  <Step title="Verify Domain Ownership">
+    Complete domain verification with your email provider to improve deliverability.
+  </Step>
+  
+  <Step title="Monitor Deliverability">
+    Use tools like:
+    - [Mail Tester](https://www.mail-tester.com/)
+    - [MXToolbox](https://mxtoolbox.com/)
+    - Your email provider's analytics
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### Emails not being sent
+
+**Possible causes:**
+- Incorrect SMTP credentials
+- Firewall blocking outbound connections
+- Wrong port configuration
+
+**Solution:** Check logs for error messages and verify configuration.
+
+### "SMTP error: 535 Authentication failed"
+
+**Cause:** Invalid username or password.
+
+**Solution:** 
+- Verify credentials are correct
+- For Gmail, use an App Password
+- Check that 2FA is configured properly
+
+### "Connection timeout"
+
+**Cause:** Firewall or network issue.
+
+**Solution:**
+- Verify the SMTP host is reachable: `telnet smtp.example.com 587`
+- Check firewall rules
+- Try a different port (587, 465, 25)
+
+### Emails going to spam
+
+**Cause:** Poor domain reputation or missing authentication records.
+
+**Solution:**
+- Configure SPF, DKIM, and DMARC
+- Use a dedicated IP (for high-volume senders)
+- Avoid spam trigger words in email content
+- Warm up your domain gradually
+
+### "550 Sender verify failed"
+
+**Cause:** Sender address doesn't match authenticated domain.
+
+**Solution:** Ensure `NEXT_PRIVATE_SMTP_FROM_ADDRESS` matches your authenticated domain.
+
+## Provider Comparison
+
+| Provider | Setup | Cost | Deliverability | Best For |
+|----------|-------|------|----------------|----------|
+| **Resend** | Easy | Free tier, then paid | Excellent | Getting started, modern API |
+| **SendGrid** | Moderate | Free tier, then paid | Excellent | High volume |
+| **Amazon SES** | Moderate | Pay per email | Excellent | AWS users, high volume |
+| **Postmark** | Easy | Paid only | Excellent | Transactional emails |
+| **Gmail** | Easy | Free (limited) | Good | Testing, very low volume |
+| **Mailgun** | Moderate | Free tier, then paid | Excellent | Developers |
+| **MailChannels** | Easy | Free (Cloudflare) | Good | Cloudflare Workers |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Database Configuration" icon="database" href="/self-hosting/configuration/advanced/database">
+    Optimize database settings
+  </Card>
+  <Card title="Background Jobs" icon="clock" href="/self-hosting/configuration/advanced/background-jobs">
+    Configure job processing
+  </Card>
+</CardGroup>

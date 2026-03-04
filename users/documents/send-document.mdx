@@ -1,0 +1,382 @@
+---
+title: Send Document
+description: Learn how to configure and send documents for signature
+---
+
+## Sending Your Document
+
+Once you've uploaded your document, added recipients, and placed fields, you're ready to send it for signature. This guide covers document configuration and the sending process.
+
+<Steps>
+  <Step title="Review Document">
+    Before sending, review:
+    - All recipients are correctly added
+    - Fields are properly placed and assigned
+    - Document settings are configured
+  </Step>
+
+  <Step title="Configure Settings">
+    Set up document-specific settings:
+    - Email subject and message
+    - Signing order (parallel or sequential)
+    - Authentication requirements
+    - Expiration date
+  </Step>
+
+  <Step title="Preview">
+    Use the preview function to see how recipients will experience the document.
+  </Step>
+
+  <Step title="Send">
+    Click the **Send** button. Recipients will immediately receive email notifications with signing links.
+  </Step>
+</Steps>
+
+## Document Settings
+
+### Email Configuration
+
+#### Subject Line
+Customize the email subject that recipients receive:
+- Default: "[Your Name] has sent you a document to sign"
+- Make it descriptive and relevant to the document
+- Keep it professional and clear
+
+**Example Subject Lines**:
+- "Action Required: NDA for [Project Name]"
+- "Please Sign: Employment Agreement"
+- "Review and Sign: Q4 Contract Amendment"
+
+#### Email Message
+Add a personal message to your recipients:
+- Explain what the document is about
+- Provide context or instructions
+- Include any deadlines or urgency
+- Add contact information for questions
+
+<Note>
+  The email message appears above the "View Document" button in the recipient's email. Keep it concise and actionable.
+</Note>
+
+#### Email Reply-To
+Set a custom reply-to address:
+- Recipients' replies go to this email
+- Useful for team mailboxes
+- Can be configured at organization level
+
+### Signing Order
+
+#### Parallel Signing (Default)
+All recipients can sign simultaneously:
+- ✅ Faster completion
+- ✅ More convenient for recipients
+- ✅ Best for most scenarios
+
+#### Sequential Signing
+Recipients sign in a specific order:
+- Each recipient waits for the previous one to complete
+- Useful when order matters (e.g., employee → manager → HR)
+- Set signing order numbers for each recipient
+
+<Warning>
+  Sequential signing can significantly delay document completion. Only use when the signing order is legally or procedurally required.
+</Warning>
+
+### Authentication Requirements
+
+#### Document-Level Authentication
+Applies to all recipients:
+- **Account Required**: Recipients must have a Documenso account
+- **2FA Required**: Recipients must complete two-factor authentication
+
+#### Recipient-Level Authentication
+Set different requirements per recipient:
+- Override document-level settings
+- Useful for mixed security requirements
+- Configure in recipient settings
+
+### Expiration Settings
+
+Set when the document expires:
+
+#### Expiration Period Options
+- 7 days
+- 14 days
+- 30 days
+- 60 days
+- 90 days
+- Custom period
+- No expiration
+
+<Note>
+  Expiration notifications are automatically sent to recipients before the document expires, giving them time to complete signing.
+</Note>
+
+#### What Happens When Documents Expire
+- Recipients can no longer access the signing link
+- Document status shows as expired
+- You can extend expiration or resend the document
+
+### Distribution Method
+
+Choose how recipients receive the document:
+
+#### Email (Default)
+- Recipients receive email with signing link
+- Most common method
+- Automatic notifications and reminders
+
+#### None (No Email)
+- Document is not automatically sent
+- You manually share signing links
+- Useful for in-person signing or custom workflows
+
+### Signature Settings
+
+Control which signature methods are available:
+
+#### Typed Signature
+- Recipients type their name and select a font
+- ✅ Enabled by default
+- Quick and professional appearance
+
+#### Drawn Signature
+- Recipients draw their signature with mouse/stylus
+- ✅ Enabled by default
+- Most personal signature method
+
+#### Upload Signature
+- Recipients upload an image of their signature
+- ✅ Enabled by default
+- Useful for pre-signed signature images
+
+<Note>
+  You can disable specific signature methods based on your organization's requirements or document sensitivity.
+</Note>
+
+### Timezone and Date Format
+
+#### Timezone
+- Default: UTC
+- Set to recipient's local timezone
+- Affects date fields and signing timestamps
+
+#### Date Format
+- Default: `yyyy-MM-dd hh:mm a`
+- Customize for regional preferences
+- Affects how dates appear in the document
+
+**Common Date Formats**:
+- `MM/DD/YYYY` - US format
+- `DD/MM/YYYY` - European format
+- `YYYY-MM-DD` - ISO format
+
+### Redirect URL
+
+Set a custom URL where recipients are redirected after signing:
+- Thank you page
+- Company website
+- Next steps page
+- Default: Documenso completion page
+
+### Language
+
+Set the language for email notifications and signing interface:
+- Default: English
+- Multiple languages supported
+- Applies to system messages and UI
+
+## Advanced Settings
+
+### Allow Next Signer Selection
+
+For sequential signing, allow the current signer to choose the next signer:
+- ✅ Enables flexible workflows
+- Current signer selects from available recipients
+- Useful for dynamic approval chains
+
+### Document Visibility
+
+Control who in your team can see the document:
+- **Everyone**: All team members
+- **Manager and Above**: Managers and admins only
+- **Admin**: Administrators only
+
+<Note>
+  Document visibility is an organization feature and may not be available in all plans.
+</Note>
+
+### External ID
+
+Add a custom external ID to track the document in your systems:
+- Integrates with your internal tracking
+- Useful for API integrations
+- Appears in webhooks and API responses
+
+## Sending the Document
+
+### Final Review Checklist
+
+Before clicking send:
+
+- [ ] All recipient email addresses are correct
+- [ ] All required fields are placed
+- [ ] Signing order is correct (if sequential)
+- [ ] Email subject and message are professional
+- [ ] Authentication requirements are appropriate
+- [ ] Expiration date is reasonable
+- [ ] Preview looks correct
+
+### Send Process
+
+<Steps>
+  <Step title="Click Send">
+    Click the **Send Document** button in the editor.
+  </Step>
+
+  <Step title="Confirm Details">
+    Review the summary of recipients and settings in the confirmation dialog.
+  </Step>
+
+  <Step title="Final Send">
+    Click **Confirm** to send the document.
+  </Step>
+
+  <Step title="Confirmation">
+    You'll see a confirmation message. Recipients immediately receive email notifications.
+  </Step>
+</Steps>
+
+## After Sending
+
+### Document Status Changes
+
+Once sent, the document status changes from **DRAFT** to **PENDING**:
+- Recipients can now access the document
+- You can track their progress
+- You can resend notifications if needed
+
+### Tracking Progress
+
+Monitor document status:
+- **Not Opened**: Recipient hasn't viewed yet
+- **Opened**: Recipient has viewed the document
+- **Signed**: Recipient has completed signing
+- **Completed**: All recipients have signed
+- **Rejected**: Document was rejected by an approver
+
+### Recipient Notifications
+
+Recipients receive emails at key stages:
+- Initial signing request
+- Reminders (if not completed)
+- Expiration warnings
+- Completion confirmation
+
+### Managing Sent Documents
+
+#### Resend Email
+If a recipient didn't receive the email:
+1. Go to document details
+2. Click **Resend** next to the recipient
+3. They'll receive a new email
+
+#### View Audit Log
+Track all document activities:
+- Who viewed the document and when
+- Signing timestamps
+- Field completions
+- Authentication events
+
+#### Download Document
+After completion:
+- Download the signed PDF
+- Download the signing certificate
+- Download the audit log
+
+<Note>
+  Completed documents include a tamper-evident signing certificate showing all signatures and timestamps.
+</Note>
+
+## Document Actions
+
+### Cancel Document
+
+If you need to cancel a sent document:
+1. Open the document
+2. Click **Cancel Document**
+3. Confirm cancellation
+4. Recipients lose access to the signing link
+
+<Warning>
+  Canceling a document cannot be undone. If you need to make changes, cancel and create a new document.
+</Warning>
+
+### Duplicate Document
+
+To send a similar document:
+1. Open the completed or draft document
+2. Click **Duplicate**
+3. A new draft is created with the same structure
+4. Update recipients and send
+
+### Move to Folder
+
+Organize sent documents:
+1. Select the document
+2. Click **Move to Folder**
+3. Choose destination folder
+
+## Best Practices
+
+### Timing
+- Send documents during business hours in the recipient's timezone
+- Allow adequate time before deadline
+- Consider time zones for international recipients
+
+### Communication
+- Include clear instructions in the email message
+- Provide context about the document
+- Specify any deadlines
+- Include contact information for questions
+
+### Testing
+- Test the signing flow with a personal email first
+- Verify all fields work correctly
+- Check that emails are delivered properly
+- Review the completed document appearance
+
+### Follow-Up
+- Send gentle reminders to recipients who haven't signed
+- Use the resend function if emails weren't received
+- Check spam folders if recipients report not receiving emails
+
+## Troubleshooting
+
+### Recipients Not Receiving Emails
+
+1. Verify email addresses are correct
+2. Ask recipients to check spam/junk folders
+3. Use the resend function
+4. Check organization email settings
+5. Verify email domain is not blocked
+
+### Cannot Send Document
+
+- Ensure all required fields are placed
+- Verify at least one recipient is added
+- Check that all recipients have email addresses
+- Confirm you have permission to send documents
+
+### Document Stuck in Pending
+
+- Check which recipients haven't signed
+- Resend notifications to pending recipients
+- Verify recipients can access their email
+- Consider extending expiration if needed
+
+## Next Steps
+
+- [Track document status and completion](/users/documents/upload-document)
+- [Create templates for recurring documents](/users/templates/create-template)
+- [Set up webhooks for notifications](/users/settings/api-tokens)

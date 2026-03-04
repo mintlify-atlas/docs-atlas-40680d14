@@ -1,0 +1,552 @@
+---
+title: Background Jobs Configuration
+description: Configure background job processing for document workflows, notifications, and scheduled tasks
+---
+
+Documenso uses background jobs to handle asynchronous tasks like sending emails, processing documents, and managing document expiration. This guide covers configuration and optimization of the job system.
+
+## Job System Overview
+
+Background jobs handle:
+
+- Sending signing invitation emails
+- Document completion notifications
+- Webhook delivery
+- Recipient expiration checks
+- Document cleanup
+- Email verification
+- Password reset emails
+
+## Job Providers
+
+Documenso supports two background job providers:
+
+<CardGroup cols={2}>
+  <Card title="Local Provider" icon="database">
+    Built-in job system using PostgreSQL. Recommended for most deployments.
+  </Card>
+  <Card title="Inngest" icon="cloud">
+    Cloud-based job orchestration for enterprise deployments.
+  </Card>
+</CardGroup>
+
+## Local Provider (Default)
+
+The local provider uses PostgreSQL to store and process jobs. It's simple, reliable, and requires no external services.
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_JOBS_PROVIDER" type="string" default="local">
+  Set to `"local"` to use the built-in job system.
+  
+  ```bash
+  NEXT_PRIVATE_JOBS_PROVIDER="local"
+  ```
+</ParamField>
+
+### How It Works
+
+1. **Job Creation**: When a job is triggered (e.g., sending an email), a record is created in the `BackgroundJob` table
+2. **Job Dispatch**: The job is immediately dispatched to an HTTP endpoint on the same server
+3. **Job Execution**: The endpoint processes the job and updates the database
+4. **Retry Logic**: Failed jobs are automatically retried with exponential backoff
+5. **Cron Jobs**: A polling mechanism checks for scheduled jobs every 30 seconds
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────┐
+│              Application Code                   │
+│  (e.g., document signed, send email)           │
+└─────────────────┬───────────────────────────────┘
+                  │
+                  ▼
+         ┌────────────────┐
+         │  Create Job    │
+         │  in Database   │
+         └────────┬───────┘
+                  │
+                  ▼
+         ┌────────────────────────┐
+         │   HTTP POST Request    │
+         │ /api/jobs/{id}/{jobId} │
+         └────────┬───────────────┘
+                  │
+                  ▼
+         ┌────────────────┐
+         │  Execute Job   │
+         │  Handler       │
+         └────────┬───────┘
+                  │
+                  ▼
+         ┌────────────────┐
+         │  Update Status │
+         │  in Database   │
+         └────────────────┘
+```
+
+### Job Lifecycle
+
+1. **PENDING**: Job created, waiting for execution
+2. **PROCESSING**: Job is currently being executed
+3. **COMPLETED**: Job finished successfully
+4. **FAILED**: Job failed after maximum retries
+
+### Retry Behavior
+
+- **Maximum Retries**: 3 attempts per job
+- **Retry Strategy**: Exponential backoff
+- **Failed Jobs**: Marked as FAILED after max retries
+- **Task-Level Retries**: Individual tasks within a job have their own retry logic
+
+### Cron Jobs
+
+The local provider includes a cron poller that runs every 30 seconds to check for scheduled jobs:
+
+```typescript
+// Cron jobs in Documenso
+{
+  "expire-recipients-sweep": "0 * * * *"  // Every hour
+}
+```
+
+**Features:**
+- Deterministic job IDs prevent duplicate execution across multiple instances
+- Random jitter (0-5 seconds) prevents thundering herd
+- Only the latest cron slot is executed (no backfill after downtime)
+
+### Scaling Considerations
+
+**Single Instance:**
+- Works perfectly out of the box
+- All jobs processed on the same server
+
+**Multiple Instances:**
+- Job execution is distributed across instances
+- Cron jobs use deterministic IDs to prevent duplicates
+- If a job fails on one instance, another can pick it up on retry
+
+### Database Impact
+
+The local provider creates two tables:
+
+- `BackgroundJob`: Stores job metadata and status
+- `BackgroundJobTask`: Stores individual task results (for idempotent retry)
+
+**Storage overhead:** Minimal. Jobs are cleaned up periodically.
+
+### Configuration Example
+
+```bash .env
+# Use local job provider
+NEXT_PRIVATE_JOBS_PROVIDER="local"
+
+# Ensure internal URL is set for job dispatch
+NEXT_PRIVATE_INTERNAL_WEBAPP_URL="http://localhost:3000"
+```
+
+### Monitoring
+
+Query job status:
+
+```sql
+-- Job status overview
+SELECT
+  status,
+  COUNT(*) as count
+FROM "BackgroundJob"
+GROUP BY status;
+
+-- Recent failed jobs
+SELECT
+  id,
+  name,
+  "createdAt",
+  "completedAt",
+  retried
+FROM "BackgroundJob"
+WHERE status = 'FAILED'
+ORDER BY "createdAt" DESC
+LIMIT 10;
+
+-- Long-running jobs
+SELECT
+  id,
+  name,
+  "createdAt",
+  NOW() - "createdAt" as duration
+FROM "BackgroundJob"
+WHERE status = 'PROCESSING'
+AND "createdAt" < NOW() - INTERVAL '5 minutes';
+```
+
+## Inngest Provider (Enterprise)
+
+[Inngest](https://www.inngest.com/) is a cloud-based job orchestration platform with advanced features for enterprise deployments.
+
+### When to Use Inngest
+
+- High-volume deployments (100,000+ documents/month)
+- Need for advanced observability and debugging
+- Complex workflow orchestration
+- Distributed teams requiring shared job visibility
+- Compliance requirements for job execution audit trails
+
+### Configuration
+
+<ParamField path="NEXT_PRIVATE_JOBS_PROVIDER" type="string">
+  Set to `"inngest"` to use Inngest.
+  
+  ```bash
+  NEXT_PRIVATE_JOBS_PROVIDER="inngest"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_INNGEST_EVENT_KEY" type="string" required>
+  Inngest event key for authentication.
+  
+  ```bash
+  NEXT_PRIVATE_INNGEST_EVENT_KEY="your-inngest-event-key"
+  ```
+</ParamField>
+
+<ParamField path="INNGEST_EVENT_KEY" type="string">
+  Alternative environment variable name for Inngest event key.
+  
+  ```bash
+  INNGEST_EVENT_KEY="your-inngest-event-key"
+  ```
+</ParamField>
+
+<ParamField path="NEXT_PRIVATE_INNGEST_APP_ID" type="string" default="documenso-app">
+  Inngest application ID.
+  
+  ```bash
+  NEXT_PRIVATE_INNGEST_APP_ID="documenso-app"
+  ```
+</ParamField>
+
+### Setup Steps
+
+1. **Create Inngest Account**
+   
+   Sign up at [inngest.com](https://www.inngest.com/)
+
+2. **Get Event Key**
+   
+   Copy your event key from the Inngest dashboard
+
+3. **Configure Documenso**
+   
+   ```bash .env
+   NEXT_PRIVATE_JOBS_PROVIDER="inngest"
+   NEXT_PRIVATE_INNGEST_EVENT_KEY="your-event-key"
+   NEXT_PRIVATE_INNGEST_APP_ID="documenso-app"
+   ```
+
+4. **Deploy and Register Functions**
+   
+   When you deploy Documenso, it will automatically register job functions with Inngest
+
+### Features
+
+- **Web Dashboard**: Visual job monitoring and debugging
+- **Replay Failed Jobs**: Retry failed jobs from the dashboard
+- **Function Versioning**: Deploy new job logic without downtime
+- **Parallel Execution**: Optimize parallelism automatically
+- **Event Replay**: Replay historical events
+- **Advanced Scheduling**: Complex cron expressions and delays
+
+### Cost
+
+Inngest pricing (as of 2024):
+
+- **Free Tier**: 50,000 function runs/month
+- **Paid Plans**: Starting at $20/month
+
+For high-volume deployments, Inngest is cost-effective compared to managing your own infrastructure.
+
+## Job Types in Documenso
+
+### Document Workflow Jobs
+
+**send-signing-email**
+- Triggered when a document is sent for signing
+- Sends invitation emails to recipients
+- Retries on failure
+
+**document-completed**
+- Triggered when all recipients sign
+- Sends completion notifications
+- Triggers webhooks
+
+**recipient-rejected**
+- Triggered when a recipient rejects
+- Notifies document owner
+- Triggers webhooks
+
+### Scheduled Jobs (Cron)
+
+**expire-recipients-sweep**
+- Runs: Every hour (`0 * * * *`)
+- Checks for expired recipient invitations
+- Processes up to 1,000 recipients per run
+- Sends expiration notifications
+
+### Webhook Jobs
+
+**trigger-webhook**
+- Delivers webhook payloads to configured endpoints
+- Retries with exponential backoff
+- Logs delivery attempts
+
+### Email Verification Jobs
+
+**send-verification-email**
+- Sends email verification links
+- Triggered on user signup
+
+**send-password-reset**
+- Sends password reset links
+- Triggered on password reset request
+
+## Troubleshooting
+
+### Jobs not executing
+
+**Cause:** Job dispatch endpoint not reachable.
+
+**Solution:**
+
+Verify `NEXT_PRIVATE_INTERNAL_WEBAPP_URL` is correct:
+
+```bash
+# Test the endpoint
+curl http://localhost:3000/api/health
+```
+
+Ensure the app can reach itself (important in Docker/Kubernetes).
+
+### Jobs stuck in PROCESSING state
+
+**Cause:** Job handler crashed or timed out.
+
+**Solution:**
+
+1. Check application logs for errors
+2. Manually mark jobs as FAILED:
+   
+   ```sql
+   UPDATE "BackgroundJob"
+   SET status = 'FAILED', "completedAt" = NOW()
+   WHERE status = 'PROCESSING'
+   AND "createdAt" < NOW() - INTERVAL '1 hour';
+   ```
+
+### High database load from jobs
+
+**Cause:** Too many jobs executing concurrently.
+
+**Solution:**
+
+1. Increase database resources
+2. Optimize job handlers to use fewer queries
+3. Consider switching to Inngest for better concurrency control
+
+### Duplicate cron job executions
+
+**Cause:** Multiple instances creating the same cron job.
+
+**Solution:**
+
+This shouldn't happen with the local provider's deterministic IDs. If it does:
+
+1. Check database logs for unique constraint violations
+2. Verify all instances use the same `NEXT_PRIVATE_INTERNAL_WEBAPP_URL`
+3. Ensure system clocks are synchronized (NTP)
+
+## Performance Optimization
+
+### Reduce Job Latency
+
+For the local provider, job latency depends on:
+
+1. **Network latency** to the job endpoint
+2. **Database performance** for job updates
+3. **Job handler execution time**
+
+Optimizations:
+
+- Use `NEXT_PRIVATE_INTERNAL_WEBAPP_URL` with a local IP (not external domain)
+- Optimize database queries in job handlers
+- Use connection pooling
+
+### Handle High Volume
+
+For deployments with >10,000 jobs/day:
+
+1. **Monitor database size**: Clean up old jobs periodically
+   
+   ```sql
+   DELETE FROM "BackgroundJob"
+   WHERE status = 'COMPLETED'
+   AND "completedAt" < NOW() - INTERVAL '30 days';
+   ```
+
+2. **Scale horizontally**: Deploy multiple instances
+
+3. **Consider Inngest**: For >100,000 jobs/month
+
+## Security Considerations
+
+### Job Endpoint Security
+
+The local provider uses signed requests to secure the job endpoint:
+
+- Each request includes a signature (`X-Job-Signature` header)
+- Signature is verified before job execution
+- Prevents unauthorized job triggering
+
+### Sensitive Data in Jobs
+
+Job payloads are stored in the database. Avoid storing sensitive data:
+
+```typescript
+// ❌ Bad: Storing sensitive data
+await jobs.triggerJob({
+  name: 'send-email',
+  payload: {
+    email: 'user@example.com',
+    password: 'plaintext-password'  // Never do this!
+  }
+});
+
+// ✅ Good: Only store IDs, fetch sensitive data in handler
+await jobs.triggerJob({
+  name: 'send-email',
+  payload: {
+    userId: 123  // Fetch user data in handler
+  }
+});
+```
+
+## Monitoring and Observability
+
+### Metrics to Track
+
+1. **Job Success Rate**
+   ```sql
+   SELECT
+     status,
+     COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () as percentage
+   FROM "BackgroundJob"
+   WHERE "createdAt" > NOW() - INTERVAL '24 hours'
+   GROUP BY status;
+   ```
+
+2. **Average Job Duration**
+   ```sql
+   SELECT
+     name,
+     AVG(EXTRACT(EPOCH FROM ("completedAt" - "createdAt"))) as avg_duration_seconds
+   FROM "BackgroundJob"
+   WHERE status = 'COMPLETED'
+   GROUP BY name;
+   ```
+
+3. **Retry Rate**
+   ```sql
+   SELECT
+     name,
+     AVG(retried) as avg_retries
+   FROM "BackgroundJob"
+   GROUP BY name;
+   ```
+
+### Alerting
+
+Set up alerts for:
+
+- Jobs failing repeatedly
+- Jobs stuck in PROCESSING
+- High retry rates
+- Cron jobs not running
+
+Example alert query:
+
+```sql
+-- Alert if >10% of jobs failed in the last hour
+SELECT COUNT(*) * 100.0 / NULLIF((SELECT COUNT(*) FROM "BackgroundJob" WHERE "createdAt" > NOW() - INTERVAL '1 hour'), 0) as failed_percentage
+FROM "BackgroundJob"
+WHERE status = 'FAILED'
+AND "createdAt" > NOW() - INTERVAL '1 hour'
+HAVING COUNT(*) * 100.0 / NULLIF((SELECT COUNT(*) FROM "BackgroundJob" WHERE "createdAt" > NOW() - INTERVAL '1 hour'), 0) > 10;
+```
+
+## Migrating Between Providers
+
+### Local to Inngest
+
+1. Set up Inngest account and get event key
+2. Update environment variables:
+   ```bash
+   NEXT_PRIVATE_JOBS_PROVIDER="inngest"
+   NEXT_PRIVATE_INNGEST_EVENT_KEY="your-key"
+   ```
+3. Deploy the updated configuration
+4. Verify jobs are appearing in Inngest dashboard
+5. Monitor for any issues
+
+<Warning>
+  Jobs in PENDING or PROCESSING state in the local provider will not be migrated. Complete or cancel them before switching.
+</Warning>
+
+### Inngest to Local
+
+1. Update environment variables:
+   ```bash
+   NEXT_PRIVATE_JOBS_PROVIDER="local"
+   ```
+2. Deploy the updated configuration
+3. New jobs will use the local provider
+4. Existing Inngest jobs will complete normally
+
+## Best Practices
+
+<Steps>
+  <Step title="Use Appropriate Provider">
+    - **Small/Medium deployments**: Local provider
+    - **Enterprise/High-volume**: Inngest
+  </Step>
+  
+  <Step title="Monitor Job Health">
+    Set up alerts for failed jobs and track success rates.
+  </Step>
+  
+  <Step title="Handle Failures Gracefully">
+    Design job handlers to be idempotent and handle retries properly.
+  </Step>
+  
+  <Step title="Clean Up Old Jobs">
+    Regularly delete completed jobs older than 30 days to prevent database bloat.
+  </Step>
+  
+  <Step title="Test Job Execution">
+    Verify jobs execute correctly in your deployment environment before going live.
+  </Step>
+  
+  <Step title="Use Proper Logging">
+    Log job execution for debugging. The local provider includes built-in logging via `io.logger`.
+  </Step>
+</Steps>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Environment Variables" icon="gear" href="/self-hosting/configuration/environment-variables">
+    Review all configuration options
+  </Card>
+  <Card title="Database Configuration" icon="database" href="/self-hosting/configuration/advanced/database">
+    Optimize database for job storage
+  </Card>
+</CardGroup>

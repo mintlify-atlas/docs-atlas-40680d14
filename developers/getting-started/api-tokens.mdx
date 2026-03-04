@@ -1,0 +1,383 @@
+---
+title: API Tokens
+description: Create and manage API tokens for authenticating your requests
+---
+
+API tokens allow you to authenticate requests to the Documenso API. Create, manage, and revoke tokens through the Documenso dashboard.
+
+## Creating an API Token
+
+<Steps>
+  <Step title="Navigate to API Tokens">
+    Sign in to your Documenso account and navigate to:
+    
+    **Settings** → **API Tokens**
+    
+    Or for team tokens:
+    
+    **Team Settings** → **API Tokens**
+    
+    <Note>
+      You must be a team **admin** to create team API tokens.
+    </Note>
+  </Step>
+  
+  <Step title="Create New Token">
+    Click the **Create Token** button and provide:
+    
+    - **Token Name**: A descriptive name to identify the token (minimum 3 characters)
+    - **Expiration**: Optional expiration date for security
+    
+    <Info>
+      Choose a descriptive name like `production-api`, `staging-integration`, or `zapier-webhook` to easily identify tokens later.
+    </Info>
+  </Step>
+  
+  <Step title="Copy Your Token">
+    After creation, your token will be displayed **once**. Copy it immediately and store it securely.
+    
+    <Warning>
+      **This is your only chance to copy the token.** It cannot be retrieved later. If you lose it, you'll need to create a new token.
+    </Warning>
+    
+    The token format will be:
+    ```
+    api_<16-character-alphanumeric-id>
+    ```
+  </Step>
+  
+  <Step title="Store Securely">
+    Store your API token in a secure location:
+    
+    - **Environment variables** in your application
+    - **Secret managers** like AWS Secrets Manager, HashiCorp Vault
+    - **CI/CD secrets** for automated workflows
+    
+    **Never commit tokens to version control or expose them in client-side code.**
+  </Step>
+</Steps>
+
+## Token Creation Implementation
+
+The token generation process uses a secure alphanumeric ID generator:
+
+```typescript Source: packages/lib/server-only/public-api/create-api-token.ts
+import { alphaid } from '../../universal/id';
+import { hashString } from '../auth/hash';
+
+export const createApiToken = async ({
+  userId,
+  teamId,
+  tokenName,
+  expiresIn,
+}: CreateApiTokenInput) => {
+  // Generate token with api_ prefix
+  const apiToken = `api_${alphaid(16)}`;
+  
+  // Hash token for secure storage
+  const hashedToken = hashString(apiToken);
+  
+  // Store hashed token in database
+  const storedToken = await prisma.apiToken.create({
+    data: {
+      name: tokenName,
+      token: hashedToken,
+      expires: expiresIn ? DateTime.now().plus(timeConstantsRecords[expiresIn]).toJSDate() : null,
+      userId,
+      teamId,
+    },
+  });
+  
+  return {
+    id: storedToken.id,
+    token: apiToken, // Return plain token only once
+  };
+};
+```
+
+## Expiration Options
+
+When creating a token, you can optionally set an expiration date for enhanced security:
+
+<AccordionGroup>
+  <Accordion title="No Expiration">
+    Token remains valid indefinitely until manually deleted.
+    
+    **Best for:**
+    - Production integrations requiring long-term stability
+    - Service accounts with token rotation policies
+  </Accordion>
+  
+  <Accordion title="1 Month">
+    Token expires after 30 days.
+    
+    **Best for:**
+    - Short-term projects
+    - Development and testing
+  </Accordion>
+  
+  <Accordion title="3 Months">
+    Token expires after 90 days.
+    
+    **Best for:**
+    - Quarterly rotations
+    - Medium-term integrations
+  </Accordion>
+  
+  <Accordion title="6 Months">
+    Token expires after 180 days.
+    
+    **Best for:**
+    - Semi-annual security reviews
+    - Standard production workflows
+  </Accordion>
+  
+  <Accordion title="1 Year">
+    Token expires after 365 days.
+    
+    **Best for:**
+    - Annual security audits
+    - Long-term stable integrations
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  Set expiration dates as a security best practice. Implement token rotation before expiration to avoid service disruption.
+</Tip>
+
+## Managing Tokens
+
+### View Existing Tokens
+
+You can view all your API tokens in the settings page. For each token, you'll see:
+
+- **Token Name**: The descriptive name you provided
+- **Created Date**: When the token was created
+- **Expiration Date**: When the token expires (if set)
+- **Status**: Active or expired
+
+<Note>
+  The actual token value is never displayed after creation - only metadata about the token.
+</Note>
+
+### Delete a Token
+
+To revoke a token:
+
+1. Navigate to **Settings** → **API Tokens**
+2. Find the token you want to delete
+3. Click **Delete**
+4. Confirm the deletion
+
+<Warning>
+  Deleting a token immediately revokes access. Any applications using this token will receive 401 Unauthorized errors.
+</Warning>
+
+## Using Your Token
+
+Once created, include your token in the `Authorization` header of all API requests:
+
+<CodeGroup>
+```bash cURL
+curl https://app.documenso.com/api/v2/envelopes \
+  -H "Authorization: Bearer api_YOUR_TOKEN_HERE" \
+  -H "Content-Type: application/json"
+```
+
+```javascript Node.js
+const response = await fetch('https://app.documenso.com/api/v2/envelopes', {
+  method: 'GET',
+  headers: {
+    'Authorization': 'Bearer api_YOUR_TOKEN_HERE',
+    'Content-Type': 'application/json'
+  }
+});
+
+const data = await response.json();
+```
+
+```python Python
+import requests
+import os
+
+API_TOKEN = os.environ.get('DOCUMENSO_API_TOKEN')
+
+headers = {
+    'Authorization': f'Bearer {API_TOKEN}',
+    'Content-Type': 'application/json'
+}
+
+response = requests.get(
+    'https://app.documenso.com/api/v2/envelopes',
+    headers=headers
+)
+```
+
+```php PHP
+$apiToken = getenv('DOCUMENSO_API_TOKEN');
+
+$ch = curl_init('https://app.documenso.com/api/v2/envelopes');
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Authorization: Bearer ' . $apiToken,
+    'Content-Type: application/json'
+]);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+$response = curl_exec($ch);
+curl_close($ch);
+```
+</CodeGroup>
+
+## Environment Variable Setup
+
+Store your API token as an environment variable for security:
+
+<CodeGroup>
+```bash .env
+DOCUMENSO_API_TOKEN=api_your_token_here
+DOCUMENSO_API_URL=https://app.documenso.com/api/v2
+```
+
+```yaml Docker Compose
+services:
+  app:
+    environment:
+      - DOCUMENSO_API_TOKEN=api_your_token_here
+      - DOCUMENSO_API_URL=https://app.documenso.com/api/v2
+```
+
+```yaml Kubernetes
+apiVersion: v1
+kind: Secret
+metadata:
+  name: documenso-api-token
+type: Opaque
+stringData:
+  token: api_your_token_here
+```
+</CodeGroup>
+
+## Token Security Best Practices
+
+<AccordionGroup>
+  <Accordion title="Never Expose Tokens" icon="eye-slash">
+    - Don't commit tokens to version control (add `.env` to `.gitignore`)
+    - Don't include tokens in client-side JavaScript
+    - Don't log tokens in application logs
+    - Don't share tokens in screenshots or documentation
+  </Accordion>
+  
+  <Accordion title="Use Environment Variables" icon="circle-nodes">
+    Store tokens in environment variables instead of hardcoding:
+    
+    ```javascript
+    // Good
+    const apiToken = process.env.DOCUMENSO_API_TOKEN;
+    
+    // Bad
+    const apiToken = 'api_a1b2c3d4e5f6g7h8';
+    ```
+  </Accordion>
+  
+  <Accordion title="Implement Token Rotation" icon="rotate">
+    Regularly rotate API tokens:
+    
+    1. Create a new token
+    2. Update your application to use the new token
+    3. Verify the new token works
+    4. Delete the old token
+    
+    Automate this process for production environments.
+  </Accordion>
+  
+  <Accordion title="Use Separate Tokens Per Environment" icon="layer-group">
+    Create different tokens for:
+    
+    - Development
+    - Staging
+    - Production
+    
+    This allows you to revoke environment-specific access without affecting others.
+  </Accordion>
+  
+  <Accordion title="Monitor Token Usage" icon="chart-line">
+    Regularly review your API tokens:
+    
+    - Remove unused tokens
+    - Check for expired tokens
+    - Audit token access patterns
+    - Investigate unexpected usage spikes
+  </Accordion>
+  
+  <Accordion title="Set Expiration Dates" icon="clock">
+    Always set expiration dates for tokens when possible:
+    
+    - Reduces risk from compromised tokens
+    - Forces regular security reviews
+    - Encourages token rotation practices
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized Error">
+    **Cause**: Invalid or expired token
+    
+    **Solutions**:
+    - Verify token is correctly copied (no extra spaces)
+    - Check if token has expired
+    - Ensure `Bearer` prefix is included if using that format
+    - Verify the user account is not disabled
+  </Accordion>
+  
+  <Accordion title="Cannot Create Team Token">
+    **Cause**: Insufficient permissions
+    
+    **Solution**: You must be a team **admin** to create team API tokens. Contact your team admin to:
+    - Upgrade your role to admin, or
+    - Create the token on your behalf
+  </Accordion>
+  
+  <Accordion title="Lost Token">
+    **Cause**: Token not saved after creation
+    
+    **Solution**: Tokens cannot be retrieved after creation. You must:
+    1. Delete the lost token
+    2. Create a new token
+    3. Update your application with the new token
+  </Accordion>
+</AccordionGroup>
+
+## Schema Reference
+
+The API token creation request and response schemas:
+
+```typescript Request Schema
+export const ZCreateApiTokenRequestSchema = z.object({
+  teamId: z.number(),
+  tokenName: z.string().min(3, { 
+    message: 'The token name should be 3 characters or longer' 
+  }),
+  expirationDate: z.string().nullable(),
+});
+```
+
+```typescript Response Schema
+export const ZCreateApiTokenResponseSchema = z.object({
+  id: z.number(),
+  token: z.string(), // Only returned once
+});
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="shield-check" href="/developers/getting-started/authentication">
+    Learn how to use your token for API authentication
+  </Card>
+  
+  <Card title="Rate Limits" icon="gauge" href="/developers/getting-started/rate-limits">
+    Understand rate limits and how they affect your tokens
+  </Card>
+</CardGroup>

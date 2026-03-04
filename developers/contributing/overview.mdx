@@ -1,0 +1,205 @@
+---
+title: Contributing to Documenso
+description: Learn how to contribute to the Documenso open-source project
+---
+
+If you plan to contribute to Documenso, please take a moment to feel awesome. People like you are what open source is about. Any contributions, no matter how big or small, are highly appreciated.
+
+## Before Getting Started
+
+Before jumping into a PR, take these steps to ensure a smooth contribution process:
+
+<Steps>
+  <Step title="Search existing PRs and issues">
+    Search [existing PRs](https://github.com/documenso/documenso/pulls) or [issues](https://github.com/documenso/documenso/issues) for an open or closed item that relates to your submission.
+  </Step>
+  
+  <Step title="Select or create an issue">
+    Select an issue from [the issue tracker](https://github.com/documenso/documenso/issues) or create a new one to discuss your proposed changes.
+  </Step>
+  
+  <Step title="Consider the discussion">
+    Review the discussion on the issue to understand the context and requirements.
+  </Step>
+  
+  <Step title="Accept the CLA">
+    Accept the [Contributor License Agreement](https://documen.so/cla) to ensure we can accept your contributions.
+  </Step>
+</Steps>
+
+<Note>
+  The CLA grants Documenso a perpetual, worldwide, non-exclusive, royalty-free license to use your contributions while you retain all rights to your work.
+</Note>
+
+## Taking Issues
+
+Before taking an issue, ensure that:
+
+- The issue has been assigned the `public` label
+- The issue is clearly defined and understood
+- No one has been assigned to the issue
+- No one has expressed intention to work on it
+
+You can then:
+
+1. Comment on the issue with your intention to work on it
+2. Begin work on the issue
+
+Always feel free to ask questions or seek clarification on the issue. If you need help getting started, [join us on Discord](https://documen.so/discord).
+
+## Development Setup
+
+The development branch is `main`. All pull requests should be made against this branch.
+
+<Steps>
+  <Step title="Fork the repository">
+    [Fork](https://help.github.com/articles/fork-a-repo/) the Documenso repository to your own GitHub account.
+  </Step>
+  
+  <Step title="Clone your fork">
+    [Clone](https://help.github.com/articles/cloning-a-repository/) your fork to your local device.
+    
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/documenso.git
+    cd documenso
+    ```
+  </Step>
+  
+  <Step title="Create a branch">
+    Create a new branch with a descriptive name (include the issue ID):
+    
+    ```bash
+    git checkout -b feat/doc-999-somefeature-that-rocks
+    ```
+  </Step>
+  
+  <Step title="Set up your environment">
+    Follow the [Developer Setup](/developers/getting-started/local-development) guide for detailed setup instructions.
+  </Step>
+</Steps>
+
+### Branch Naming Convention
+
+Use descriptive branch names with the following format:
+
+```bash
+<type>/doc-<issue-number>-<short-description>
+```
+
+Examples:
+- `feat/doc-123-add-bulk-signing`
+- `fix/doc-456-email-template-rendering`
+- `docs/doc-789-update-api-docs`
+
+## Building the Project
+
+<Warning>
+  Please ensure you can make a full production build before pushing code or creating PRs.
+</Warning>
+
+You can build the project with:
+
+```bash
+npm run build
+```
+
+For faster feedback during development, use type checking instead of a full build:
+
+```bash
+npx tsc --noEmit
+```
+
+## AI-Assisted Development with OpenCode
+
+Documenso uses [OpenCode](https://opencode.ai) for AI-assisted development. OpenCode provides custom commands and skills to help maintain consistency and streamline common workflows.
+
+### Getting Started with OpenCode
+
+<Steps>
+  <Step title="Install OpenCode">
+    ```bash
+    curl -fsSL https://opencode.ai/install | bash
+    ```
+  </Step>
+  
+  <Step title="Configure your AI provider">
+    Configure your preferred AI provider (Anthropic, OpenAI, Google) or use [Zen](https://opencode.ai/zen) for optimized coding models.
+  </Step>
+  
+  <Step title="Run OpenCode">
+    ```bash
+    opencode
+    ```
+  </Step>
+</Steps>
+
+### Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `/implement <spec-path>` | Implement a spec from `.agents/plans/` autonomously |
+| `/continue <spec-path>` | Continue implementing a spec from a previous session |
+| `/interview <file-path>` | Deep-dive interview to flesh out a spec or design |
+| `/document <module-path>` | Generate MDX documentation for a module or feature |
+| `/commit` | Create a conventional commit for staged changes |
+| `/create-plan <slug>` | Create a new plan file in `.agents/plans/` |
+| `/create-scratch <slug>` | Create a scratch file for notes in `.agents/scratches/` |
+| `/create-justification <slug>` | Create a justification file in `.agents/justifications/` |
+
+### Typical Workflow
+
+<Steps>
+  <Step title="Create a plan">
+    Use `/create-plan my-feature` to draft a spec for a new feature
+  </Step>
+  
+  <Step title="Flesh out the spec">
+    Use `/interview .agents/plans/<file>.md` to refine requirements
+  </Step>
+  
+  <Step title="Implement">
+    Use `/implement .agents/plans/<file>.md` to build the feature
+  </Step>
+  
+  <Step title="Continue if needed">
+    Use `/continue .agents/plans/<file>.md` to pick up where you left off
+  </Step>
+  
+  <Step title="Commit">
+    Use `/commit` to create a conventional commit
+  </Step>
+</Steps>
+
+<Warning>
+  All AI-generated code must be thoroughly reviewed by the contributor before submitting a PR. You are responsible for understanding and validating every line of code you submit.
+</Warning>
+
+## Agent Files
+
+The `.agents/` directory stores AI-generated artifacts:
+
+- **`.agents/plans/`** - Feature specs and implementation plans
+- **`.agents/scratches/`** - Temporary notes and explorations
+- **`.agents/justifications/`** - Decision rationale and technical justifications
+
+These files use a unique ID format (`{word}-{word}-{word}-{slug}.md`) to prevent conflicts.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Code Style" icon="paintbrush" href="/developers/contributing/code-style">
+    Learn about our code style and conventions
+  </Card>
+  
+  <Card title="Pull Requests" icon="code-pull-request" href="/developers/contributing/pull-requests">
+    Understand the PR process and requirements
+  </Card>
+  
+  <Card title="Translations" icon="language" href="/developers/contributing/translations">
+    Contribute translations and improve i18n
+  </Card>
+  
+  <Card title="Local Development" icon="code" href="/developers/getting-started/local-development">
+    Set up your development environment
+  </Card>
+</CardGroup>

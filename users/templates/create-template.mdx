@@ -1,0 +1,459 @@
+---
+title: Create a Template
+description: Learn how to create reusable document templates in Documenso
+---
+
+## Creating Your First Template
+
+Templates save time by allowing you to reuse document structures. This guide will walk you through creating a template from scratch.
+
+<Steps>
+  <Step title="Navigate to Templates">
+    From your dashboard, click on **Templates** in the sidebar or navigation menu.
+  </Step>
+
+  <Step title="Click Create Template">
+    Click the **Create Template** or **New Template** button.
+  </Step>
+
+  <Step title="Upload PDF">
+    Upload the PDF document that will serve as your template base.
+  </Step>
+
+  <Step title="Configure Template">
+    Set up recipients, fields, and settings for your template.
+  </Step>
+
+  <Step title="Save Template">
+    Save your template for future use.
+  </Step>
+</Steps>
+
+## Template Setup
+
+### 1. Upload Your Document
+
+#### PDF Requirements
+- Must be in PDF format
+- Should be finalized content (text cannot be edited after upload)
+- High quality for best appearance
+- All pages included
+
+#### Document Selection
+
+Choose documents that you send frequently:
+- Standardized contracts
+- Recurring agreements
+- Forms with consistent structure
+- Documents with the same recipient pattern
+
+<Note>
+  Start with your most frequently used document to get immediate value from templates.
+</Note>
+
+### 2. Template Information
+
+#### Template Title
+Give your template a clear, descriptive name:
+- **Good**: "HR - Employee NDA - Standard"
+- **Good**: "Sales - Service Agreement - Annual"
+- **Bad**: "Template 1" or "NDA"
+
+#### Public Title and Description
+
+For public templates:
+- **Public Title**: How the template appears to external users
+- **Public Description**: Explain what the template is for
+- Used when sharing direct links
+- Make it clear and professional
+
+#### Template Type
+
+Choose the template type:
+
+**Private** (Default):
+- Only your team can use
+- Not accessible externally
+- Full control over usage
+
+**Public**:
+- Can be shared via direct link
+- External users can access
+- Anyone with link can sign
+
+### 3. Add Template Recipients
+
+Define recipient roles for your template:
+
+<Steps>
+  <Step title="Add Recipient Role">
+    Click **Add Recipient** to add a placeholder recipient.
+  </Step>
+
+  <Step title="Configure Role">
+    Set the recipient role:
+    - Signer
+    - Approver
+    - Viewer
+    - CC
+  </Step>
+
+  <Step title="Set Placeholder Details">
+    Optionally set placeholder name/email (can be replaced when using template).
+  </Step>
+
+  <Step title="Configure Order">
+    For sequential signing, set the signing order number.
+  </Step>
+</Steps>
+
+#### Recipient Examples
+
+For an employment contract template:
+1. **Employee** (Signer, Order 1)
+2. **Hiring Manager** (Signer, Order 2)
+3. **HR Department** (CC)
+
+For an NDA template:
+1. **Client** (Signer)
+2. **Company Representative** (Signer)
+
+<Note>
+  When you create a document from the template, you'll fill in actual names and emails for these roles.
+</Note>
+
+### 4. Place Fields
+
+Add fields that recipients will complete:
+
+#### Common Field Patterns
+
+**Signature Page**:
+- Signature field for each signer
+- Name field below signature
+- Date field
+- Initials field (if needed)
+
+**Information Section**:
+- Text fields for custom data
+- Email field for contact
+- Date fields for dates
+- Checkboxes for acknowledgments
+
+#### Field Assignment
+
+Assign each field to a recipient role:
+- Fields assigned to "Employee" role completed by the employee
+- Fields assigned to "Manager" role completed by the manager
+- Ensure each recipient has appropriate fields
+
+#### Field Placement Tips
+
+<Warning>
+  Test field placement carefully. All documents created from this template will have fields in the same locations.
+</Warning>
+
+**Best Practices**:
+- Align fields with form lines in the PDF
+- Leave adequate space for signatures
+- Use consistent sizing for similar fields
+- Test fields with sample data
+- Verify fields don't overlap important text
+
+### 5. Configure Template Settings
+
+#### Email Settings
+
+**Subject Line Template**:
+- Include placeholders like `[Recipient Name]`
+- Make it relevant to the document type
+- Example: "Please sign: NDA for [Project Name]"
+
+**Email Message Template**:
+- Provide standard instructions
+- Can be customized when sending
+- Include key information
+- Keep it professional and concise
+
+#### Signing Order
+
+Set the default signing order:
+- **Parallel**: All recipients can sign simultaneously (default)
+- **Sequential**: Recipients sign in specific order
+
+Can be changed when creating documents from the template.
+
+#### Authentication Requirements
+
+Set default authentication for the template:
+- Account required
+- Two-factor authentication
+- None (token-based access only)
+
+#### Expiration Period
+
+Set default expiration for documents created from this template:
+- 7, 14, 30, 60, or 90 days
+- Custom period
+- No expiration
+
+Recipients must sign before expiration.
+
+#### Signature Methods
+
+Enable/disable signature methods:
+- ✅ Typed signature
+- ✅ Drawn signature
+- ✅ Upload signature
+
+Disable methods that don't meet your requirements.
+
+#### Advanced Settings
+
+**Timezone and Date Format**:
+- Set timezone for date fields
+- Choose date format (MM/DD/YYYY, DD/MM/YYYY, etc.)
+
+**Language**:
+- Set default language for notifications
+- Affects email and UI text
+
+**Redirect URL**:
+- Where to send recipients after signing
+- Can be your website or a thank-you page
+
+**Distribution Method**:
+- Email (default): Automatically send emails
+- None: Manually share signing links
+
+### 6. Save and Test
+
+<Steps>
+  <Step title="Save Template">
+    Click **Save Template** to create the template.
+  </Step>
+
+  <Step title="Test with Yourself">
+    Create a test document using your template with your own email.
+  </Step>
+
+  <Step title="Review Experience">
+    Go through the signing process as a recipient.
+  </Step>
+
+  <Step title="Adjust if Needed">
+    Edit the template to fix any issues found during testing.
+  </Step>
+</Steps>
+
+## Creating Templates from Existing Documents
+
+You can create a template from a completed document:
+
+<Steps>
+  <Step title="Open Document">
+    Navigate to a completed or draft document.
+  </Step>
+
+  <Step title="Duplicate as Template">
+    Click **Duplicate** and select **Save as Template**.
+  </Step>
+
+  <Step title="Adjust Settings">
+    Modify recipient roles to be placeholder roles.
+  </Step>
+
+  <Step title="Save Template">
+    Save the new template.
+  </Step>
+</Steps>
+
+This is useful when you've created a well-structured document that you want to reuse.
+
+## Direct Link Templates
+
+For public templates, you can enable direct links:
+
+### Setting Up Direct Links
+
+<Steps>
+  <Step title="Set Template as Public">
+    Change template type to **Public** in template settings.
+  </Step>
+
+  <Step title="Enable Direct Link">
+    Toggle on the **Direct Link** option.
+  </Step>
+
+  <Step title="Configure Direct Recipient">
+    Set up the recipient configuration for direct link users.
+  </Step>
+
+  <Step title="Copy Link">
+    Copy the direct link URL to share.
+  </Step>
+</Steps>
+
+### Direct Link Use Cases
+
+**Event Waivers**:
+- Share link on event website
+- Attendees sign before event
+- Automatic document creation
+
+**Client Onboarding**:
+- Include link in welcome email
+- Clients complete forms at their convenience
+- Streamlined onboarding process
+
+**Application Forms**:
+- Embed link in application process
+- Standardized form completion
+- Automatic tracking
+
+<Warning>
+  Direct links are public and anyone with the link can create a document. Only use for appropriate public-facing documents.
+</Warning>
+
+## Template Organization
+
+### Using Folders
+
+Organize templates in folders:
+
+1. **By Department**:
+   - HR Templates
+   - Sales Templates
+   - Legal Templates
+
+2. **By Type**:
+   - Contracts
+   - Forms
+   - Agreements
+   - Waivers
+
+3. **By Status**:
+   - Active Templates
+   - Archived Templates
+   - Draft Templates
+
+### Template Naming Conventions
+
+Develop a consistent naming system:
+
+**Format**: `[Department] - [Type] - [Variant] - [Version]`
+
+**Examples**:
+- `HR - NDA - Standard - v2.0`
+- `Sales - Service Agreement - Enterprise - v1.5`
+- `Legal - Consultant Agreement - Standard - v3.0`
+
+## Updating Templates
+
+### When to Update
+
+- Legal or compliance changes
+- Process improvements
+- Branding updates
+- Field placement optimization
+- New requirements
+
+### How to Update
+
+<Steps>
+  <Step title="Edit Template">
+    Open the template and click **Edit**.
+  </Step>
+
+  <Step title="Make Changes">
+    Update fields, settings, or replace the PDF.
+  </Step>
+
+  <Step title="Test Changes">
+    Create a test document to verify updates.
+  </Step>
+
+  <Step title="Save and Version">
+    Save the template. Consider versioning (v1.0 → v2.0).
+  </Step>
+</Steps>
+
+<Note>
+  Template changes only affect new documents. Existing documents created from the old version remain unchanged.
+</Note>
+
+### Version Control
+
+**Option 1: In-Place Updates**:
+- Edit existing template
+- All future uses have new version
+- Simple but loses version history
+
+**Option 2: Version Naming**:
+- Create new template with version number
+- Keep old version in archive folder
+- Clear version history
+- Example: Template v1.0 → Template v2.0
+
+## Template Best Practices
+
+### Design
+
+- **Use clean, professional PDFs**: Ensure document looks professional
+- **Test thoroughly**: Create test documents before rolling out
+- **Standard formatting**: Consistent fonts, spacing, and layout
+- **Clear instructions**: Include any necessary instructions in the PDF
+
+### Fields
+
+- **Essential fields only**: Don't over-complicate with too many fields
+- **Logical flow**: Order fields in a natural reading sequence
+- **Appropriate types**: Use the right field type for each data point
+- **Clear labels**: Add custom text to guide recipients
+
+### Recipients
+
+- **Meaningful role names**: Use descriptive role names
+- **Appropriate roles**: Assign correct recipient roles (Signer, CC, etc.)
+- **Consider workflow**: Think about the signing sequence
+
+### Settings
+
+- **Appropriate expiration**: Balance urgency with reasonable time
+- **Clear emails**: Write helpful subject lines and messages
+- **Security level**: Match authentication to document sensitivity
+
+### Maintenance
+
+- **Regular reviews**: Check templates quarterly
+- **Update promptly**: Make necessary changes quickly
+- **Archive old versions**: Keep template list current
+- **Document changes**: Note what changed in each version
+
+## Troubleshooting
+
+### Fields Not Aligned
+- Edit template and adjust field positions
+- Use preview mode to verify alignment
+- Consider regenerating PDF with form lines
+
+### Recipients Confused
+- Add clearer labels to fields
+- Update email message with better instructions
+- Include instructions in the PDF itself
+
+### Wrong Field Types
+- Edit template and change field types
+- Test with sample data
+- Recreate field if necessary
+
+### Template Not Showing
+- Check template visibility settings
+- Verify you're in the right team/folder
+- Ensure template was saved successfully
+
+## Next Steps
+
+- [Use your template to create documents](/users/templates/overview)
+- [Organize templates with folders](/users/templates/overview)
+- [Set up organization template defaults](/users/organisations/overview)

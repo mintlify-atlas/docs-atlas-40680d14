@@ -1,0 +1,351 @@
+---
+title: Compliance & Security Overview
+description: Overview of Documenso's compliance with electronic signature laws, data protection regulations, and security standards.
+---
+
+
+## Electronic Signature Compliance
+
+Documenso provides legally valid electronic signatures that comply with major electronic signature regulations worldwide.
+
+### Regulatory Compliance Status
+
+| Regulation   | Status    | Description                                         |
+| ------------ | --------- | --------------------------------------------------- |
+| ESIGN / UETA | Compliant | U.S. federal and state electronic signature laws    |
+| eIDAS SES    | Compliant | EU Simple Electronic Signatures                     |
+| eIDAS AES    | Planned   | EU Advanced Electronic Signatures                   |
+| eIDAS QES    | Planned   | EU Qualified Electronic Signatures                  |
+| ZertES       | Planned   | Swiss federal electronic signature law              |
+
+<Callout type="info">
+  Documenso cryptographically seals all signed documents to prevent any alterations after signing,
+  regardless of signature level.
+</Callout>
+
+### What This Means for You
+
+<Accordions type="multiple">
+  <Accordion title="Legal Validity">
+    Electronic signatures created with Documenso have the same legal validity as handwritten
+    signatures for most business transactions in supported jurisdictions. The ESIGN Act (United
+    States) and eIDAS regulation (European Union) establish that electronic signatures cannot be
+    denied legal effect solely because they are electronic.
+  </Accordion>
+  <Accordion title="Simple Electronic Signatures (SES)">
+    Documenso currently supports Simple Electronic Signatures, which are appropriate for the vast
+    majority of business transactions including:
+
+    - Employment agreements
+    - Commercial contracts
+    - Non-disclosure agreements
+    - Terms of service
+    - Purchase orders
+    - Internal approvals
+
+    For most everyday business documents, SES provides sufficient legal validity.
+
+  </Accordion>
+  <Accordion title="When You Need Higher Levels">
+    Advanced Electronic Signatures (AES) and Qualified Electronic Signatures (QES) are required for
+    specific use cases such as:
+
+    - Documents that legally require handwritten signatures under national law
+    - Court filings and legal documents
+    - Certain regulated financial transactions
+    - Government submissions requiring qualified signatures
+
+    These higher signature levels are planned for future releases. See [Signature
+    Levels](/docs/compliance/signature-levels) for details.
+
+  </Accordion>
+</Accordions>
+
+---
+
+## Data Protection & Privacy
+
+Documenso takes data protection seriously and implements measures to comply with GDPR and other privacy regulations.
+
+### GDPR Compliance
+
+<Accordions type="multiple">
+  <Accordion title="Data Controller vs Data Processor">
+    When you use Documenso:
+
+    - **You are the data controller** - You determine what personal data to process and why
+    - **Documenso is the data processor** - We process data on your behalf according to your
+      instructions
+
+    This means you are responsible for obtaining appropriate consent and informing data subjects
+    about how their data is used.
+
+  </Accordion>
+  <Accordion title="Data Storage">
+    **Documenso Cloud:**
+
+    - Data stored in EU data centers
+    - Encrypted at rest and in transit
+    - Regular automated backups
+
+    **Self-Hosted:**
+
+    - You control all data storage locations
+    - No data transmitted to Documenso infrastructure
+    - Complete data residency control
+
+  </Accordion>
+  <Accordion title="Data Subject Rights">
+    Documenso supports fulfilling data subject requests:
+
+    - **Right to access** - Export user and document data
+    - **Right to erasure** - Delete accounts and documents
+    - **Right to portability** - Download data in machine-readable formats
+
+    See [GDPR](/docs/compliance/gdpr) for detailed information.
+
+  </Accordion>
+</Accordions>
+
+---
+
+## Security Practices
+
+Documenso implements security best practices throughout the development and deployment lifecycle.
+
+### Development Security
+
+- **Code review**: All changes require review before merging
+- **Dependency scanning**: Automated monitoring for vulnerabilities
+- **Static analysis**: Security scanning in CI/CD pipeline
+- **Open source**: Publicly auditable codebase at [github.com/documenso/documenso](https://github.com/documenso/documenso)
+
+### Infrastructure Security (Documenso Cloud)
+
+| Layer          | Implementation                                         |
+| -------------- | ------------------------------------------------------ |
+| **Hosting**    | EU data centers with SOC 2 compliance                  |
+| **Network**    | TLS 1.2+ for all connections                           |
+| **Database**   | Managed PostgreSQL with automated encrypted backups    |
+| **Storage**    | Encrypted object storage for documents                 |
+| **Monitoring** | 24/7 infrastructure monitoring and alerting            |
+| **Updates**    | Regular security patches applied to all infrastructure |
+
+### Cryptographic Protection
+
+<Accordions type="multiple">
+  <Accordion title="Document Signing">
+    All completed documents are cryptographically signed using:
+
+    - **X.509 certificates** for signer identification
+    - **PDF signatures** compliant with ISO 32000
+    - **RFC 3161 timestamps** for proof of existence
+    - **Tamper detection** - Any modification invalidates the signature
+
+  </Accordion>
+  <Accordion title="Data Encryption">
+    **In Transit:**
+
+    - TLS 1.2+ for all web traffic
+    - Encrypted API requests
+    - Secure webhook payloads
+    - Encrypted email delivery (when supported by recipient)
+
+    **At Rest (Documenso Cloud):**
+
+    - Database encryption
+    - Encrypted document storage
+    - Encrypted backups
+
+    **Application Level:**
+
+    - Bcrypt password hashing
+    - Encrypted session tokens
+    - Configurable encryption keys
+
+  </Accordion>
+</Accordions>
+
+---
+
+## Industry Certifications
+
+Documenso maintains or is working toward various industry certifications and compliance frameworks.
+
+| Certification  | Status                 | Description                                           |
+| -------------- | ---------------------- | ----------------------------------------------------- |
+| SOC 2          | Compliant              | Security, availability, and confidentiality controls  |
+| 21 CFR Part 11 | Compliant (Enterprise) | FDA electronic records and signatures                 |
+| ISO 27001      | Planned                | Information security management system                |
+| HIPAA          | Planned                | Healthcare data protection                            |
+
+<Callout type="info">
+  SOC 2 reports are available at [documen.so/trust](https://documen.so/trust).
+</Callout>
+
+See [Certifications](/docs/compliance/certifications) for detailed information about each framework.
+
+---
+
+## Technical Standards
+
+Documenso implements industry-standard cryptographic and archival technologies.
+
+### Implemented Standards
+
+- **ISO 32000** - PDF digital signature specification
+- **X.509** - Certificate format for digital signatures
+- **RFC 3161** - Timestamping protocol for long-term validity
+- **PDF/A** - Archival format for long-term document preservation
+
+### Standards in Development
+
+- **PAdES** - PDF Advanced Electronic Signatures (ETSI EN 319 142)
+- **XAdES** - XML Advanced Electronic Signatures
+
+See [Standards](/docs/compliance/standards) for technical details.
+
+---
+
+## Audit & Verification
+
+### Audit Trails
+
+Every document maintains a complete audit trail recording:
+
+| Event              | Recorded Data                          |
+| ------------------ | -------------------------------------- |
+| Document creation  | Timestamp, creator identity            |
+| Recipient addition | Recipient details, assigned fields     |
+| Document sent      | Timestamp, delivery method             |
+| Document viewed    | Timestamp, viewer identity, IP address |
+| Field completed    | Timestamp, field type, signer identity |
+| Document completed | Timestamp, final document hash         |
+
+Audit trails provide evidence of the signing process, including who signed, when they signed, and the sequence of events.
+
+### Signature Verification
+
+Signed documents can be verified to ensure:
+
+- Document has not been altered since signing
+- Signature was created with a valid certificate
+- Timestamp proves when the document was signed
+
+PDF readers can verify signatures directly without requiring Documenso.
+
+---
+
+## Self-Hosting for Enhanced Compliance
+
+Self-hosting Documenso provides additional control for compliance-sensitive deployments:
+
+### Benefits for Compliance
+
+<Accordions type="multiple">
+  <Accordion title="Data Residency">
+    - Store all data in your chosen jurisdiction
+    - Meet data localization requirements
+    - Control data center locations
+  </Accordion>
+  <Accordion title="Infrastructure Control">
+    - Choose your own security measures
+    - Implement custom encryption policies
+    - Control backup and retention policies
+    - Integrate with existing security tools
+  </Accordion>
+  <Accordion title="Compliance Simplification">
+    - No third-party data processors
+    - Direct database access for audits
+    - Custom signing certificates
+    - Air-gapped deployment options
+  </Accordion>
+</Accordions>
+
+See the [Self-Hosting Guide](/docs/self-hosting) for deployment options.
+
+---
+
+## Vulnerability Disclosure
+
+Documenso operates a responsible disclosure process for security vulnerabilities.
+
+### Reporting a Vulnerability
+
+If you discover a security vulnerability, please report it to:
+
+**security@documenso.com**
+
+Include:
+
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Suggested fixes (optional)
+
+### Response Timeline
+
+| Stage                 | Timeline            |
+| --------------------- | ------------------- |
+| **Acknowledgment**    | Within 48 hours     |
+| **Initial triage**    | Within 5 days       |
+| **Status update**     | Within 10 days      |
+| **Resolution target** | Depends on severity |
+
+<Callout type="warn">
+  Do not publicly disclose vulnerabilities until they have been addressed. Public disclosure of
+  unpatched vulnerabilities puts users at risk.
+</Callout>
+
+---
+
+## Limitations & Disclaimers
+
+### What Documenso Does Not Provide
+
+| Capability                                | Status                                                |
+| ----------------------------------------- | ----------------------------------------------------- |
+| **Qualified Electronic Signatures (QES)** | Not supported; requires QTSP integration              |
+| **Advanced Electronic Signatures (AES)**  | Partial; full AES requires identity verification      |
+| **Identity Verification (KYC)**           | Not built-in; may require third-party integration     |
+| **Qualified Certificates**                | Not issued; would require QTSP accreditation          |
+| **Industry-Specific Compliance**          | Features depend on configuration and license          |
+
+### Legal Disclaimer
+
+<Callout type="warn">
+  This documentation is provided for informational purposes only and does not constitute legal
+  advice. Compliance requirements vary based on jurisdiction, document type, industry regulations,
+  and specific circumstances.
+</Callout>
+
+**Consult qualified legal counsel to:**
+
+- Determine appropriate signature levels for your documents
+- Understand your compliance obligations
+- Assess whether electronic signatures are valid for your use case
+- Draft appropriate disclosures and privacy notices
+
+---
+
+## Related Documentation
+
+### Compliance Topics
+
+- [E-Sign Compliance](/docs/compliance/esign) - ESIGN Act, UETA, eIDAS regulations
+- [Signature Levels](/docs/compliance/signature-levels) - SES, AES, and QES explained
+- [GDPR](/docs/compliance/gdpr) - Data protection compliance
+- [Standards](/docs/compliance/standards) - Technical standards (PAdES, X.509, PDF/A)
+- [Certifications](/docs/compliance/certifications) - SOC 2, 21 CFR Part 11, ISO 27001
+
+### Security & Policies
+
+- [Security Policy](/docs/policies/security) - Security practices and vulnerability disclosure
+- [Privacy Policy](/docs/policies/privacy) - Data handling and privacy practices
+- [Terms of Service](/docs/policies/terms) - Terms governing use of Documenso
+
+### Technical Documentation
+
+- [Self-Hosting](/docs/self-hosting) - Deploy on your own infrastructure
+- [Environment Variables](/docs/self-hosting/configuration/environment) - Security configuration
+- [Signing Certificates](/docs/concepts/signing-certificates) - Certificate setup and management

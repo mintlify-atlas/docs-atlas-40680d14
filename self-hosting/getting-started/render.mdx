@@ -1,0 +1,634 @@
+---
+title: Deploy to Render
+description: Deploy Documenso on Render with managed PostgreSQL
+---
+
+Render provides a straightforward platform for deploying Documenso with automatic builds, managed databases, and free SSL certificates. This guide covers deployment using Render's Blueprint system.
+
+## Quick Deploy
+
+The fastest way to deploy Documenso on Render:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/documenso/documenso)
+
+Click the button above to start deployment. Render will:
+- Create a new web service
+- Provision a PostgreSQL database
+- Build and deploy the application
+- Generate secure values for secrets
+
+## Manual Deployment
+
+For more control over your deployment:
+
+### Step 1: Create Render Account
+
+<Steps>
+  <Step title="Sign up">
+    Create an account at [Render](https://render.com) using GitHub, GitLab, or Google.
+  </Step>
+  <Step title="Connect GitHub">
+    Link your GitHub account to enable deployments from repositories.
+  </Step>
+</Steps>
+
+### Step 2: Fork or Clone Repository
+
+Fork the Documenso repository to your GitHub account, or use the official repository directly.
+
+### Step 3: Create PostgreSQL Database
+
+<Steps>
+  <Step title="Create database">
+    In Render dashboard:
+    - Click "New +" → "PostgreSQL"
+    - Choose a name: `documenso-db`
+    - Select region closest to your users
+    - Choose plan (Free tier available)
+  </Step>
+  <Step title="Wait for provisioning">
+    Render will provision the database and generate connection credentials.
+  </Step>
+  <Step title="Note connection details">
+    Save the Internal Database URL for later use.
+  </Step>
+</Steps>
+
+### Step 4: Create Web Service
+
+<Steps>
+  <Step title="Create new web service">
+    - Click "New +" → "Web Service"
+    - Connect your GitHub repository
+    - Select `documenso/documenso` (or your fork)
+  </Step>
+  <Step title="Configure build settings">
+    Render should auto-detect the `render.yaml` configuration:
+    
+    - **Name**: `documenso-app`
+    - **Environment**: `Node`
+    - **Build Command**: `npm i && npm run build`
+    - **Start Command**: `npx prisma migrate deploy --schema packages/prisma/schema.prisma && npx turbo run start --filter=@documenso/remix`
+    - **Plan**: Choose your plan (Free tier available)
+  </Step>
+</Steps>
+
+### Step 5: Configure Environment Variables
+
+Add these environment variables in the Render dashboard:
+
+#### Auto-Generated Variables
+
+Render can auto-generate these:
+
+<ResponseField name="NEXTAUTH_SECRET" type="string">
+  Click "Generate" in Render to create a secure random value.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_KEY" type="string">
+  Click "Generate" in Render to create a secure random value.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY" type="string">
+  Click "Generate" in Render to create a secure random value.
+</ResponseField>
+
+#### Application URLs
+
+<ResponseField name="NEXT_PUBLIC_WEBAPP_URL" type="string" required>
+  Render provides this automatically. Use the Render external URL:
+  ```
+  https://documenso-app.onrender.com
+  ```
+  Or your custom domain if configured.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_INTERNAL_WEBAPP_URL" type="string">
+  Set to `http://localhost:10000` for Render deployments.
+</ResponseField>
+
+#### Database Configuration
+
+Connect to your PostgreSQL database:
+
+<ResponseField name="NEXT_PRIVATE_DATABASE_URL" type="string" required>
+  Use the Internal Database URL from your PostgreSQL service:
+  ```
+  postgres://user:password@host/database
+  ```
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_DIRECT_DATABASE_URL" type="string" required>
+  Same as `NEXT_PRIVATE_DATABASE_URL` for Render deployments.
+</ResponseField>
+
+<Tip>
+  You can reference the database URL using Render's syntax: `${documenso-db.DATABASE_URL}`
+</Tip>
+
+#### SMTP Configuration
+
+<Warning>
+  SMTP must be configured for Documenso to send emails. Render does not provide SMTP services.
+</Warning>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_TRANSPORT" type="string" required>
+  Set to `smtp-auth` (or your preferred transport).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_HOST" type="string" required>
+  Your SMTP server hostname.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PORT" type="number" required>
+  SMTP port (typically `587`).
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_USERNAME" type="string" required>
+  SMTP authentication username.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_PASSWORD" type="string" required>
+  SMTP authentication password.
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_NAME" type="string" required>
+  Sender name (e.g., "Documenso").
+</ResponseField>
+
+<ResponseField name="NEXT_PRIVATE_SMTP_FROM_ADDRESS" type="string" required>
+  Sender email address.
+</ResponseField>
+
+#### Signing Certificate
+
+<Accordion title="Option 1: Base64-Encoded Certificate (Recommended)">
+  The recommended approach for Render deployments:
+
+  <Steps>
+    <Step title="Generate certificate locally">
+      ```bash
+      # Generate certificate and private key
+      openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout private.key \
+        -out certificate.crt \
+        -subj "/C=US/ST=State/L=City/O=Organization/CN=yourdomain.com"
+
+      # Create PKCS12 file
+      openssl pkcs12 -export -out cert.p12 \
+        -inkey private.key \
+        -in certificate.crt \
+        -passout pass:your-cert-password
+      ```
+    </Step>
+    <Step title="Encode to base64">
+      ```bash
+      base64 -i cert.p12 | tr -d '\n' > cert.p12.base64
+      cat cert.p12.base64
+      ```
+    </Step>
+    <Step title="Add to Render environment variables">
+      ```bash
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS="<paste-base64-content>"
+      NEXT_PRIVATE_SIGNING_PASSPHRASE="your-cert-password"
+      ```
+    </Step>
+    <Step title="Clean up local files">
+      ```bash
+      rm private.key certificate.crt cert.p12 cert.p12.base64
+      ```
+      Keep a secure backup of the certificate!
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="Option 2: Using Render Disks">
+  For persistent file storage:
+
+  <Steps>
+    <Step title="Create a disk">
+      In your web service settings:
+      - Scroll to "Disks"
+      - Click "Add Disk"
+      - Name: `documenso-certs`
+      - Mount Path: `/opt/documenso`
+      - Size: 1GB
+    </Step>
+    <Step title="Upload certificate">
+      Use Render Shell to upload the certificate:
+      ```bash
+      # Access shell from Render dashboard
+      # Upload cert.p12 to /opt/documenso/
+      ```
+    </Step>
+    <Step title="Configure environment">
+      ```bash
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH="/opt/documenso/cert.p12"
+      NEXT_PRIVATE_SIGNING_PASSPHRASE="your-cert-password"
+      ```
+    </Step>
+  </Steps>
+</Accordion>
+
+### Step 6: Deploy
+
+<Steps>
+  <Step title="Save environment variables">
+    Click "Save Changes" in the Render dashboard.
+  </Step>
+  <Step title="Trigger deployment">
+    Render will automatically build and deploy your application.
+  </Step>
+  <Step title="Monitor build logs">
+    Watch the build logs to ensure successful deployment.
+  </Step>
+  <Step title="Access your instance">
+    Once deployed, access Documenso at your Render URL (e.g., `https://documenso-app.onrender.com`).
+  </Step>
+</Steps>
+
+<Note>
+  The first build may take 5-10 minutes as Render installs dependencies and builds the application.
+</Note>
+
+## Configuration Options
+
+### Custom Domain
+
+To use a custom domain with your Render deployment:
+
+<Steps>
+  <Step title="Add custom domain">
+    In web service settings:
+    - Scroll to "Custom Domains"
+    - Click "Add Custom Domain"
+    - Enter your domain (e.g., `documenso.example.com`)
+  </Step>
+  <Step title="Configure DNS">
+    Add the CNAME record to your DNS provider:
+    ```
+    CNAME documenso -> your-app.onrender.com
+    ```
+  </Step>
+  <Step title="Update environment variable">
+    ```bash
+    NEXT_PUBLIC_WEBAPP_URL="https://documenso.example.com"
+    ```
+  </Step>
+  <Step title="Wait for SSL provisioning">
+    Render automatically provisions SSL certificates via Let's Encrypt.
+  </Step>
+</Steps>
+
+### Storage Options
+
+By default, documents are stored in PostgreSQL. For production, use S3:
+
+```bash
+NEXT_PUBLIC_UPLOAD_TRANSPORT="s3"
+NEXT_PRIVATE_UPLOAD_REGION="us-east-1"
+NEXT_PRIVATE_UPLOAD_BUCKET="your-bucket-name"
+NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID="your-access-key"
+NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY="your-secret-key"
+```
+
+### Health Check Path
+
+Render uses health checks to verify your application is running:
+
+```
+Health Check Path: /api/health
+```
+
+This is configured in `render.yaml` and automatically monitored by Render.
+
+### Auto-Deploy on Push
+
+Render automatically deploys when you push to your connected branch (usually `main`):
+
+```bash
+git push origin main
+```
+
+## SMTP Provider Recommendations
+
+Render doesn't provide SMTP services. Here are some recommended providers:
+
+<AccordionGroup>
+  <Accordion title="SendGrid (Free tier available)">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="smtp.sendgrid.net"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_USERNAME="apikey"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-sendgrid-api-key"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+    
+    Free tier: 100 emails/day
+  </Accordion>
+  <Accordion title="Mailgun">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
+    NEXT_PRIVATE_SMTP_HOST="smtp.mailgun.org"
+    NEXT_PRIVATE_SMTP_PORT=587
+    NEXT_PRIVATE_SMTP_USERNAME="your-mailgun-username"
+    NEXT_PRIVATE_SMTP_PASSWORD="your-mailgun-password"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+  </Accordion>
+  <Accordion title="Resend">
+    ```bash
+    NEXT_PRIVATE_SMTP_TRANSPORT="resend"
+    NEXT_PRIVATE_RESEND_API_KEY="your-resend-api-key"
+    NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
+    NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@yourdomain.com"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Managing Your Deployment
+
+### View Logs
+
+Access real-time logs from the Render dashboard:
+
+1. Navigate to your web service
+2. Click the "Logs" tab
+3. View streaming logs or search historical logs
+
+### Database Access
+
+Connect to your PostgreSQL database:
+
+<Tabs>
+  <Tab title="Render Shell">
+    1. Go to your PostgreSQL service
+    2. Click "Connect"
+    3. Use the provided connection string
+  </Tab>
+  <Tab title="External Client">
+    Use the External Database URL with your preferred client (TablePlus, pgAdmin, etc.)
+  </Tab>
+</Tabs>
+
+### Manual Deploy
+
+Trigger a manual deployment:
+
+1. Navigate to your web service
+2. Click "Manual Deploy" → "Deploy latest commit"
+
+### Restart Service
+
+1. Navigate to your web service
+2. Click "Manual Deploy" → "Clear build cache & deploy"
+
+### Scale Service
+
+Upgrade your plan for more resources:
+
+1. Service Settings → "Instance Type"
+2. Choose a larger plan
+3. Save changes
+
+## Troubleshooting
+
+### Build Failures
+
+If your build fails:
+
+<Steps>
+  <Step title="Check build logs">
+    Review error messages in the "Events" tab.
+  </Step>
+  <Step title="Verify Node.js version">
+    Ensure `NODE_VERSION=22` in environment variables (or higher).
+  </Step>
+  <Step title="Check build command">
+    Verify build command matches:
+    ```bash
+    npm i && npm run build
+    ```
+  </Step>
+  <Step title="Clear build cache">
+    Click "Manual Deploy" → "Clear build cache & deploy"
+  </Step>
+</Steps>
+
+### Application Crashes
+
+If the application starts but crashes:
+
+<Steps>
+  <Step title="Check logs">
+    Look for error messages in the Logs tab.
+  </Step>
+  <Step title="Verify database connection">
+    Ensure `NEXT_PRIVATE_DATABASE_URL` is correctly set.
+  </Step>
+  <Step title="Check certificate status">
+    Visit `https://your-app.onrender.com/api/certificate-status`
+  </Step>
+  <Step title="Verify migrations ran">
+    Check logs for "Running database migrations" message.
+  </Step>
+</Steps>
+
+### Database Connection Issues
+
+<Steps>
+  <Step title="Verify database is running">
+    Check PostgreSQL service status in Render dashboard.
+  </Step>
+  <Step title="Check connection string">
+    Ensure you're using the Internal Database URL, not External.
+  </Step>
+  <Step title="Test connection">
+    Use Render Shell to test database connectivity:
+    ```bash
+    psql $DATABASE_URL -c "SELECT 1;"
+    ```
+  </Step>
+</Steps>
+
+### SSL/HTTPS Issues
+
+<Steps>
+  <Step title="Verify custom domain">
+    Ensure DNS is properly configured and propagated.
+  </Step>
+  <Step title="Check SSL certificate">
+    Render auto-provisions SSL certificates. Check status in Custom Domains section.
+  </Step>
+  <Step title="Force HTTPS">
+    Render automatically redirects HTTP to HTTPS.
+  </Step>
+</Steps>
+
+### Email Not Sending
+
+<Steps>
+  <Step title="Verify SMTP configuration">
+    Double-check all SMTP environment variables.
+  </Step>
+  <Step title="Test SMTP externally">
+    Verify your SMTP credentials work outside Render.
+  </Step>
+  <Step title="Check logs">
+    Look for SMTP-related errors in application logs.
+  </Step>
+  <Step title="Verify sender address">
+    Ensure `NEXT_PRIVATE_SMTP_FROM_ADDRESS` matches your SMTP provider's verified domain.
+  </Step>
+</Steps>
+
+## Costs and Limits
+
+### Render Pricing
+
+<Tabs>
+  <Tab title="Free Tier">
+    - **Web Service**: Free (with limitations)
+      - Spins down after 15 minutes of inactivity
+      - Limited to 750 hours/month
+    - **PostgreSQL**: Free
+      - 90 days data retention
+      - Expires after 90 days
+  </Tab>
+  <Tab title="Paid Plans">
+    - **Starter**: $7/month per service
+      - No spin down
+      - Always available
+    - **PostgreSQL**: $7/month
+      - 1GB storage included
+      - Unlimited retention
+  </Tab>
+</Tabs>
+
+<Warning>
+  Free tier databases expire after 90 days. Upgrade to a paid plan for production use.
+</Warning>
+
+### Database Storage
+
+- Free: 1GB included
+- Additional storage: Billed based on plan
+
+<Tip>
+  Use S3 for document storage to minimize database size and costs.
+</Tip>
+
+## Performance Optimization
+
+### Database Connection Pooling
+
+For high-traffic deployments:
+
+1. Upgrade to a higher database plan
+2. Configure connection pooling in your environment variables
+3. Consider using PgBouncer for connection management
+
+### Instance Scaling
+
+Scale your web service:
+
+1. Service Settings → Instance Type
+2. Choose a plan with more CPU/RAM
+3. Enable auto-scaling (on higher plans)
+
+### Caching
+
+Improve performance with Redis:
+
+1. Add Redis service in Render
+2. Configure Redis URL in environment variables
+3. Use for session storage and caching
+
+## Backup and Recovery
+
+### Automatic Backups
+
+Render provides automatic daily backups for paid PostgreSQL plans:
+
+- Access: PostgreSQL service → Backups tab
+- Retention: Based on your plan
+- Restore: Click "Restore" on desired backup
+
+### Manual Backups
+
+Create manual database backups:
+
+```bash
+# Using Render Shell
+pg_dump $DATABASE_URL > backup-$(date +%Y%m%d).sql
+```
+
+### Certificate Backup
+
+<Warning>
+  Always maintain a secure backup of your signing certificate outside Render.
+</Warning>
+
+Store securely:
+- Original `cert.p12` file
+- Certificate password
+- Base64-encoded contents
+
+## Advanced Configuration
+
+### OAuth Providers
+
+Enable social authentication:
+
+<Tabs>
+  <Tab title="Google OAuth">
+    ```bash
+    NEXT_PRIVATE_GOOGLE_CLIENT_ID="your-client-id"
+    NEXT_PRIVATE_GOOGLE_CLIENT_SECRET="your-client-secret"
+    ```
+  </Tab>
+  <Tab title="Microsoft OAuth">
+    ```bash
+    NEXT_PRIVATE_MICROSOFT_CLIENT_ID="your-client-id"
+    NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET="your-client-secret"
+    ```
+  </Tab>
+</Tabs>
+
+### Disable Public Signup
+
+For private deployments:
+
+```bash
+NEXT_PUBLIC_DISABLE_SIGNUP="true"
+```
+
+### Enable Billing Features
+
+If using Stripe:
+
+```bash
+NEXT_PRIVATE_STRIPE_API_KEY="your-stripe-key"
+NEXT_PRIVATE_STRIPE_WEBHOOK_SECRET="your-webhook-secret"
+NEXT_PUBLIC_FEATURE_BILLING_ENABLED="true"
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Custom Domain Setup" icon="globe" href="https://render.com/docs/custom-domains">
+    Configure a custom domain on Render
+  </Card>
+  <Card title="Environment Variables" icon="gear" href="/configuration/environment-variables">
+    Complete environment variable reference
+  </Card>
+  <Card title="Email Configuration" icon="envelope" href="/configuration/email">
+    Configure email providers
+  </Card>
+  <Card title="Monitoring" icon="chart-line" href="/operations/monitoring">
+    Set up monitoring and alerts
+  </Card>
+</CardGroup>

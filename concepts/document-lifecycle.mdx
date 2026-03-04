@@ -1,0 +1,518 @@
+---
+title: Document Lifecycle
+description: Understanding document states, transitions, and the complete lifecycle in Documenso
+---
+
+## Overview
+
+Every document in Documenso follows a well-defined lifecycle from creation to completion. Understanding this lifecycle is crucial for building integrations, managing workflows, and troubleshooting issues.
+
+## Core Document States
+
+Documenso uses four primary states defined in the `DocumentStatus` enum:
+
+```typescript
+enum DocumentStatus {
+  DRAFT
+  PENDING
+  COMPLETED
+  REJECTED
+}
+```
+
+### State Characteristics
+
+<Tabs>
+  <Tab title="DRAFT">
+    **Initial creation state**
+    
+    A document enters this state when first created. It represents a work-in-progress that hasn't been sent to recipients.
+    
+    **Allowed Operations:**
+    - Add/remove recipients
+    - Add/remove/modify fields
+    - Update document settings
+    - Upload new document version
+    - Delete document
+    - Send document (transitions to PENDING)
+    
+    **Characteristics:**
+    - No recipient notifications sent
+    - Full edit capabilities
+    - Not visible to recipients
+    - Can be saved as template
+    - No audit trail started
+    
+    **Database Fields:**
+    ```typescript
+    {
+      status: 'DRAFT',
+      createdAt: DateTime,
+      updatedAt: DateTime,
+      completedAt: null,
+      deletedAt: null
+    }
+    ```
+  </Tab>
+  
+  <Tab title="PENDING">
+    **Active signing state**
+    
+    Document has been sent to recipients and is awaiting completion.
+    
+    **Allowed Operations:**
+    - View document and fields
+    - Track recipient progress
+    - Send reminders
+    - Cancel document
+    - Recipient can complete fields
+    - Recipient can reject document
+    
+    **Restricted Operations:**
+    - Cannot edit recipients
+    - Cannot modify fields
+    - Cannot change document settings
+    - Cannot delete (must cancel first)
+    
+    **Characteristics:**
+    - Recipients have access via token
+    - Email notifications active
+    - Audit log tracking all events
+    - May have expiration date
+    - Webhook events triggered
+    
+    **Database Fields:**
+    ```typescript
+    {
+      status: 'PENDING',
+      createdAt: DateTime,
+      updatedAt: DateTime,
+      completedAt: null,
+      deletedAt: null,
+      recipients: [
+        {
+          sendStatus: 'SENT',
+          signingStatus: 'NOT_SIGNED' | 'SIGNED',
+          signedAt: DateTime?
+        }
+      ]
+    }
+    ```
+  </Tab>
+  
+  <Tab title="COMPLETED">
+    **Successfully completed state**
+    
+    All recipients have completed their required actions.
+    
+    **Allowed Operations:**
+    - Download signed PDF
+    - Download certificate
+    - Download audit log
+    - View completion details
+    - Share via link
+    
+    **Restricted Operations:**
+    - Cannot modify anything
+    - Cannot resend
+    - Cannot add recipients
+    - Effectively immutable
+    
+    **Characteristics:**
+    - All recipients have `SIGNED` status
+    - Sealed PDF generated
+    - Certificate attached
+    - QR verification token created
+    - Completion emails sent
+    - Final webhooks triggered
+    
+    **Database Fields:**
+    ```typescript
+    {
+      status: 'COMPLETED',
+      createdAt: DateTime,
+      updatedAt: DateTime,
+      completedAt: DateTime,
+      deletedAt: null,
+      qrToken: string,
+      recipients: [
+        {
+          sendStatus: 'SENT',
+          signingStatus: 'SIGNED',
+          signedAt: DateTime
+        }
+      ]
+    }
+    ```
+  </Tab>
+  
+  <Tab title="REJECTED">
+    **Rejection state**
+    
+    At least one recipient has explicitly rejected the document.
+    
+    **Allowed Operations:**
+    - View rejection reason
+    - Download partial audit log
+    - View which recipients signed before rejection
+    
+    **Restricted Operations:**
+    - Cannot continue signing process
+    - Cannot modify document
+    - Cannot resend to recipients
+    
+    **Characteristics:**
+    - Signing process terminated
+    - Rejection reason recorded
+    - Remaining recipients blocked
+    - Partial audit log available
+    - Rejection webhooks triggered
+    
+    **Database Fields:**
+    ```typescript
+    {
+      status: 'REJECTED',
+      createdAt: DateTime,
+      updatedAt: DateTime,
+      completedAt: null,
+      deletedAt: null,
+      recipients: [
+        {
+          signingStatus: 'REJECTED',
+          rejectionReason: string,
+          signedAt: null
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## State Transition Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: Create Document
+    DRAFT --> DRAFT: Edit/Configure
+    DRAFT --> PENDING: Send Document
+    DRAFT --> [*]: Delete Document
+    
+    PENDING --> COMPLETED: All Recipients Sign
+    PENDING --> REJECTED: Any Recipient Rejects
+    PENDING --> DRAFT: Cancel (optional)
+    
+    COMPLETED --> [*]: Archive/Delete
+    REJECTED --> [*]: Archive/Delete
+    
+    note right of DRAFT
+        Editable
+        No recipients notified
+    end note
+    
+    note right of PENDING
+        Active signing
+        Read-only configuration
+    end note
+    
+    note right of COMPLETED
+        Immutable
+        All actions complete
+    end note
+    
+    note right of REJECTED
+        Immutable
+        Process terminated
+    end note
+```
+
+## State Transitions
+
+### DRAFT → PENDING
+
+**Trigger:** `sendDocument()` function called
+
+**Prerequisites:**
+- At least one recipient exists
+- All recipients have valid email addresses
+- All recipients have required fields assigned
+- All field validations pass
+- Document source file exists
+
+**Actions Performed:**
+1. Validate document and recipients
+2. Update document status to `PENDING`
+3. Set recipient `sendStatus` to `SENT`
+4. Send email notifications (based on signing order)
+5. Create `DOCUMENT_SENT` audit log entry
+6. Trigger `DOCUMENT_SENT` webhook
+7. Set expiration date if configured
+
+**Code Reference:**
+```typescript
+// packages/lib/server-only/document/send-document.ts
+await prisma.envelope.update({
+  where: { id: envelope.id },
+  data: { status: DocumentStatus.PENDING }
+});
+```
+
+### PENDING → COMPLETED
+
+**Trigger:** Last recipient completes their action
+
+**Prerequisites:**
+- All recipients have `signingStatus: SIGNED`
+- All required fields completed
+- No recipients have rejected
+
+**Actions Performed:**
+1. Update document status to `COMPLETED`
+2. Set `completedAt` timestamp
+3. Generate sealed PDF with all field data
+4. Generate signing certificate
+5. Append certificate to PDF
+6. Optionally append audit log
+7. Generate QR verification token
+8. Send completion emails to all parties
+9. Create `DOCUMENT_COMPLETED` audit log entry
+10. Trigger `DOCUMENT_COMPLETED` webhook
+
+**Code Reference:**
+```typescript
+// packages/lib/jobs/definitions/internal/seal-document.handler.ts
+const isCompleted = isDocumentCompleted(envelope);
+
+if (isCompleted) {
+  await prisma.envelope.update({
+    where: { id: envelope.id },
+    data: {
+      status: DocumentStatus.COMPLETED,
+      completedAt: new Date()
+    }
+  });
+}
+```
+
+### PENDING → REJECTED
+
+**Trigger:** Any recipient explicitly rejects the document
+
+**Prerequisites:**
+- Document is in `PENDING` state
+- Recipient provides rejection reason (optional)
+
+**Actions Performed:**
+1. Update document status to `REJECTED`
+2. Set recipient `signingStatus` to `REJECTED`
+3. Record rejection reason
+4. Block remaining recipients from accessing
+5. Create `DOCUMENT_REJECTED` audit log entry
+6. Trigger `DOCUMENT_REJECTED` webhook
+7. Send rejection notification emails
+
+### DRAFT → Deleted
+
+**Trigger:** Document owner deletes a draft
+
+**Prerequisites:**
+- Document is in `DRAFT` state
+- User has permission to delete
+
+**Actions Performed:**
+1. Set `deletedAt` timestamp (soft delete)
+2. Remove from active document listings
+3. Optionally hard delete after retention period
+
+## Extended Status Views
+
+Documenso uses virtual status filters for organizing documents:
+
+### INBOX
+
+Not a database state, but a filter showing documents requiring your action:
+
+```typescript
+const inboxDocuments = documents.filter(doc => 
+  doc.recipients.some(r => 
+    r.email === userEmail && 
+    r.signingStatus === 'NOT_SIGNED' &&
+    doc.status === 'PENDING'
+  )
+);
+```
+
+### ALL
+
+A filter showing all documents regardless of status (except deleted).
+
+## Lifecycle Events Timeline
+
+A typical document's lifecycle events:
+
+```
+1. DOCUMENT_CREATED (DRAFT)
+   ↓ 2 hours later
+2. DOCUMENT_SENT (PENDING)
+   ↓ 10 minutes later
+3. DOCUMENT_OPENED (recipient 1)
+   ↓ 5 minutes later
+4. DOCUMENT_SIGNED (recipient 1)
+   ↓ 2 hours later
+5. DOCUMENT_OPENED (recipient 2)
+   ↓ 3 minutes later
+6. DOCUMENT_SIGNED (recipient 2)
+   ↓ immediately
+7. DOCUMENT_COMPLETED (COMPLETED)
+```
+
+## Recipient Status Lifecycle
+
+Recipients have their own status independent of document status:
+
+### Send Status
+
+```typescript
+enum SendStatus {
+  NOT_SENT  // Email not yet sent
+  SENT      // Email delivered
+}
+```
+
+### Read Status
+
+```typescript
+enum ReadStatus {
+  NOT_OPENED  // Recipient hasn't viewed document
+  OPENED      // Recipient has viewed document
+}
+```
+
+### Signing Status
+
+```typescript
+enum SigningStatus {
+  NOT_SIGNED  // Recipient hasn't completed fields
+  SIGNED      // Recipient completed all fields
+  REJECTED    // Recipient rejected the document
+}
+```
+
+## Expiration Handling
+
+Documents in `PENDING` state can have expiration dates:
+
+```typescript
+type EnvelopeExpirationPeriod = {
+  count: number;
+  unit: 'days' | 'weeks' | 'months';
+};
+```
+
+**When a Document Expires:**
+1. Recipients can no longer access the document
+2. Document status remains `PENDING` (not auto-rejected)
+3. Expiration notification sent
+4. `RECIPIENT_EXPIRED` webhook triggered
+5. Sender can extend expiration or cancel document
+
+## Best Practices
+
+### State Management
+
+- **Always check current state** before performing operations
+- **Handle race conditions** when multiple recipients act simultaneously
+- **Use transactions** for state transitions affecting multiple records
+- **Validate prerequisites** before each transition
+
+### Monitoring Lifecycle
+
+```typescript
+// Good: Check document state before operation
+if (document.status !== DocumentStatus.PENDING) {
+  throw new AppError(AppErrorCode.INVALID_BODY, {
+    message: 'Document is not in a signable state'
+  });
+}
+```
+
+### Error Recovery
+
+- **Implement idempotency** for state transitions
+- **Log all state changes** with metadata
+- **Use background jobs** for asynchronous completion tasks
+- **Handle partial failures** gracefully
+
+## Database Schema
+
+Key fields tracking document lifecycle:
+
+```prisma
+model Envelope {
+  id          String         @id
+  status      DocumentStatus @default(DRAFT)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  completedAt DateTime?
+  deletedAt   DateTime?
+  qrToken     String?
+  
+  recipients Recipient[]
+  fields     Field[]
+  auditLogs  DocumentAuditLog[]
+}
+
+model Recipient {
+  id            Int           @id
+  sendStatus    SendStatus    @default(NOT_SENT)
+  readStatus    ReadStatus    @default(NOT_OPENED)
+  signingStatus SigningStatus @default(NOT_SIGNED)
+  signedAt      DateTime?
+  expiresAt     DateTime?
+}
+```
+
+<Warning>
+State transitions are irreversible once a document reaches `COMPLETED` or `REJECTED`. Design your workflows with this immutability in mind.
+</Warning>
+
+## API Status Queries
+
+### Check Document Status
+
+```bash
+GET /api/v1/documents/:id
+```
+
+**Response:**
+```json
+{
+  "id": "doc_123",
+  "status": "PENDING",
+  "createdAt": "2024-03-15T10:00:00Z",
+  "completedAt": null,
+  "recipients": [
+    {
+      "email": "signer@example.com",
+      "signingStatus": "NOT_SIGNED",
+      "sendStatus": "SENT",
+      "readStatus": "OPENED"
+    }
+  ]
+}
+```
+
+### Monitor State Changes
+
+Use webhooks to track lifecycle events in real-time:
+
+```json
+{
+  "event": "DOCUMENT_SIGNED",
+  "createdAt": "2024-03-15T10:30:00Z",
+  "data": {
+    "documentId": "doc_123",
+    "recipientEmail": "signer@example.com",
+    "status": "PENDING"
+  }
+}
+```

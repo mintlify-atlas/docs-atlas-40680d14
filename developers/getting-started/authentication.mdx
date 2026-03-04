@@ -1,0 +1,224 @@
+---
+title: Authentication
+description: Authenticate your API requests with bearer tokens
+---
+
+Documenso uses API tokens to authenticate requests to the API. All API requests must include an `Authorization` header with a valid API token.
+
+## Authentication Method
+
+The API uses **Bearer token authentication**. Include your API token in the `Authorization` header of every request:
+
+<CodeGroup>
+```bash cURL
+curl https://app.documenso.com/api/v2/envelopes \
+  -H "Authorization: Bearer api_YOUR_TOKEN_HERE"
+```
+
+```javascript JavaScript
+fetch('https://app.documenso.com/api/v2/envelopes', {
+  headers: {
+    'Authorization': 'Bearer api_YOUR_TOKEN_HERE',
+    'Content-Type': 'application/json'
+  }
+});
+```
+
+```python Python
+import requests
+
+headers = {
+    'Authorization': 'Bearer api_YOUR_TOKEN_HERE',
+    'Content-Type': 'application/json'
+}
+
+response = requests.get(
+    'https://app.documenso.com/api/v2/envelopes',
+    headers=headers
+)
+```
+
+```typescript TypeScript
+import { initClient } from '@ts-rest/core';
+import { ApiContractV1 } from '@documenso/api/v1/contract';
+
+const client = initClient(ApiContractV1, {
+  baseUrl: 'https://app.documenso.com/api/v1',
+  baseHeaders: {
+    authorization: 'Bearer api_YOUR_TOKEN_HERE',
+  },
+});
+```
+</CodeGroup>
+
+## Token Format
+
+API tokens follow this format:
+
+```
+api_<16-character-alphanumeric-id>
+```
+
+Example: `api_a1b2c3d4e5f6g7h8`
+
+<Warning>
+  API tokens are only shown once when created. Store them securely - they cannot be retrieved later.
+</Warning>
+
+## Flexible Authorization Header
+
+The API accepts the `Authorization` header in two formats:
+
+<CodeGroup>
+```bash Standard Bearer Format (Recommended)
+Authorization: Bearer api_YOUR_TOKEN_HERE
+```
+
+```bash Direct Token Format
+Authorization: api_YOUR_TOKEN_HERE
+```
+</CodeGroup>
+
+Both formats are supported, but the standard Bearer format is recommended for compatibility.
+
+## Token Storage and Security
+
+API tokens are securely hashed using SHA-256 before storage. The implementation uses the following approach:
+
+```typescript Source: packages/lib/server-only/public-api/get-api-token-by-token.ts
+export const getApiTokenByToken = async ({ token }: { token: string }) => {
+  const hashedToken = hashString(token);
+  
+  const apiToken = await prisma.apiToken.findFirst({
+    where: {
+      token: hashedToken,
+    },
+    // ... includes user and team data
+  });
+  
+  if (!apiToken) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: 'Invalid token',
+    });
+  }
+  
+  if (apiToken.expires && apiToken.expires < new Date()) {
+    throw new AppError(AppErrorCode.EXPIRED_CODE, {
+      message: 'Expired token',
+    });
+  }
+  
+  return apiToken;
+};
+```
+
+<Note>
+  The raw token is never stored in the database - only the hashed version is persisted for security.
+</Note>
+
+## Token Validation
+
+When you make an API request, the authentication middleware validates your token:
+
+1. **Extracts token** from the `Authorization` header
+2. **Hashes the token** using the same algorithm
+3. **Looks up** the hashed token in the database
+4. **Validates expiration** if an expiration date is set
+5. **Checks user status** to ensure the account is not disabled
+6. **Attaches user and team context** to the request
+
+## Authentication Errors
+
+<ResponseField name="401 Unauthorized" type="error">
+  Your API token is missing, invalid, or expired.
+</ResponseField>
+
+<CodeGroup>
+```json Missing Token
+{
+  "message": "API token was not provided"
+}
+```
+
+```json Invalid Token
+{
+  "message": "Invalid token"
+}
+```
+
+```json Expired Token
+{
+  "message": "Expired token"
+}
+```
+
+```json Disabled User
+{
+  "message": "User is disabled"
+}
+```
+</CodeGroup>
+
+## Team vs. Personal Tokens
+
+API tokens are associated with either a user or a team:
+
+<Tabs>
+  <Tab title="Team Tokens">
+    Team tokens allow you to create documents on behalf of the team. Actions are attributed to the team rather than an individual user.
+    
+    **Use Cases:**
+    - Shared integrations across team members
+    - Service accounts for automated workflows
+    - Organization-wide document management
+    
+    **Requirements:**
+    - Must be a team admin to create team tokens
+    - Token permissions match team capabilities
+  </Tab>
+  
+  <Tab title="Personal Tokens">
+    Personal tokens are tied to your individual user account. Documents created with personal tokens appear in your personal workspace.
+    
+    **Use Cases:**
+    - Individual developer testing
+    - Personal automation scripts
+    - Single-user integrations
+  </Tab>
+</Tabs>
+
+## Testing Your Authentication
+
+Verify your API token is working correctly:
+
+<CodeGroup>
+```bash Test with cURL
+curl https://app.documenso.com/api/v1/me \
+  -H "Authorization: Bearer api_YOUR_TOKEN_HERE"
+```
+
+```javascript Test with JavaScript
+fetch('https://app.documenso.com/api/v1/me', {
+  headers: {
+    'Authorization': 'Bearer api_YOUR_TOKEN_HERE'
+  }
+})
+  .then(res => res.json())
+  .then(data => console.log('Authentication successful:', data))
+  .catch(err => console.error('Authentication failed:', err));
+```
+</CodeGroup>
+
+A successful response confirms your token is valid and properly configured.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Create API Tokens" icon="plus" href="/developers/getting-started/api-tokens">
+    Learn how to create and manage your API tokens
+  </Card>
+  
+  <Card title="Rate Limits" icon="gauge" href="/developers/getting-started/rate-limits">
+    Understand rate limiting for authenticated requests
+  </Card>
+</CardGroup>

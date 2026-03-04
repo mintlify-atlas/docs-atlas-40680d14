@@ -1,0 +1,585 @@
+---
+title: GDPR Compliance
+description: Understand how Documenso handles GDPR compliance for data processing and storage.
+---
+
+
+## Overview
+
+The General Data Protection Regulation (GDPR) is a comprehensive data protection law in the European Union that regulates the processing of personal data. This page explains how Documenso handles GDPR compliance and your responsibilities as a data controller.
+
+<Callout type="info">
+  When you use Documenso, you are the data controller and Documenso is the data processor. You
+  determine what data to process and why; Documenso processes it according to your instructions.
+</Callout>
+
+---
+
+## Data Controller vs Data Processor
+
+Understanding roles under GDPR is essential:
+
+<Tabs items={['Data Controller (You)', 'Data Processor (Documenso)']}>
+<Tab value="Data Controller (You)">
+
+### Your Role and Responsibilities
+
+As the data controller, you:
+
+**Determine purposes and means:**
+
+- Decide what personal data to collect
+- Determine why you're processing the data
+- Choose what signing workflows to use
+
+**Obtain legal basis:**
+
+- Obtain consent or establish another legal basis (contract, legitimate interest, etc.)
+- Inform data subjects about processing activities
+- Provide privacy notices
+
+**Respond to data subject requests:**
+
+- Handle access requests
+- Process rectification requests
+- Fulfill erasure requests ("right to be forgotten")
+- Provide data portability
+
+**Ensure compliance:**
+
+- Conduct Data Protection Impact Assessments (DPIAs) when required
+- Maintain records of processing activities
+- Report data breaches to supervisory authorities
+- Choose processors that provide sufficient guarantees
+
+</Tab>
+<Tab value="Data Processor (Documenso)">
+
+### Documenso's Role and Responsibilities
+
+As the data processor, Documenso:
+
+**Processes data according to instructions:**
+
+- Only processes data as necessary to provide signing services
+- Does not use your data for other purposes
+- Follows your retention and deletion instructions
+
+**Implements security measures:**
+
+- Encryption at rest and in transit
+- Access controls and authentication
+- Security monitoring and logging
+- Regular security assessments
+
+**Assists with compliance:**
+
+- Provides tools for data export and deletion
+- Assists with data subject access requests
+- Maintains records of processing activities
+- Notifies you of any data breaches
+
+**Engages sub-processors responsibly:**
+
+- Ensures sub-processors provide adequate guarantees
+- Maintains list of sub-processors
+- Obtains consent for new sub-processors
+
+</Tab>
+</Tabs>
+
+---
+
+## What Personal Data Does Documenso Process?
+
+Documenso processes personal data necessary to provide document signing services:
+
+| Data Category      | Examples                                       | Purpose                                 | Legal Basis              |
+| ------------------ | ---------------------------------------------- | --------------------------------------- | ------------------------ |
+| **Identity Data**  | Name, email address                            | User accounts, recipient identification | Contract performance     |
+| **Document Data**  | Uploaded PDFs, field values, form entries      | Document storage and signing            | Contract performance     |
+| **Signature Data** | Signature images, typed names, signing actions | Recording signatures                    | Contract performance     |
+| **Audit Data**     | IP addresses, browser info, timestamps         | Audit trail and security                | Legitimate interest      |
+| **Account Data**   | Profile settings, preferences                  | Providing service features              | Contract performance     |
+| **Billing Data**   | Payment information (via Stripe)               | Payment processing                      | Contract performance     |
+
+### Data Minimization
+
+Documenso follows the principle of data minimization:
+
+- Only collects data necessary for signing services
+- Does not require unnecessary personal information
+- Allows anonymous document signing in some configurations
+- You control what data is included in documents
+
+---
+
+## Data Storage Locations
+
+Where your data is stored depends on how you use Documenso:
+
+<Tabs items={['Documenso Cloud', 'Self-Hosted']}>
+<Tab value="Documenso Cloud">
+
+### Documenso Cloud Storage
+
+For the hosted cloud service:
+
+| Component         | Location        | Encryption                           |
+| ----------------- | --------------- | ------------------------------------ |
+| **Application DB**| EU data centers | Encrypted at rest                    |
+| **Document storage**| EU data centers | Encrypted at rest                  |
+| **Backups**       | EU (separate location) | Encrypted                     |
+| **Email delivery**| Via EU servers  | TLS in transit                       |
+
+**Data residency:**
+
+- All personal data stored within the European Union
+- Infrastructure hosted in EU data centers
+- No transfer of personal data outside the EU without appropriate safeguards
+
+**Sub-processors:**
+
+Documenso uses the following sub-processors:
+
+- **Cloud hosting** - EU-based infrastructure providers
+- **Email delivery** - EU-based email service providers
+- **Payment processing** - Stripe (with Standard Contractual Clauses)
+
+Contact support@documenso.com for a complete list of sub-processors.
+
+</Tab>
+<Tab value="Self-Hosted">
+
+### Self-Hosted Storage
+
+When you self-host Documenso:
+
+**Complete control:**
+
+- You choose all data storage locations
+- You select your own database, file storage, and backup locations
+- No data is transmitted to Documenso infrastructure
+- No sub-processors imposed by Documenso
+
+**Data residency:**
+
+- Store data in any jurisdiction you choose
+- Meet data localization requirements
+- Keep data on-premises or in private cloud
+- Air-gapped deployments possible
+
+**Your responsibilities:**
+
+- Configure appropriate security controls
+- Implement encryption at rest and in transit
+- Establish backup and disaster recovery
+- Manage your own sub-processors (hosting, email, etc.)
+- Maintain security and compliance
+
+Self-hosting provides complete control over data residency, which may be required for certain compliance scenarios.
+
+</Tab>
+</Tabs>
+
+---
+
+## Data Subject Rights
+
+GDPR grants individuals specific rights regarding their personal data. As the data controller, you are responsible for fulfilling these requests:
+
+<Accordions type="multiple">
+  <Accordion title="Right of Access (Article 15)">
+    **What it is:** Data subjects can request a copy of their personal data.
+
+    **How to fulfill with Documenso:**
+
+    - Users can export their own account data
+    - Document owners can download signed documents and audit logs
+    - API access for programmatic data export
+    - Self-hosted: Direct database access
+
+    **Response time:** Within 30 days
+
+  </Accordion>
+  <Accordion title="Right to Rectification (Article 16)">
+    **What it is:** Data subjects can request correction of inaccurate data.
+
+    **How to fulfill with Documenso:**
+
+    - Users can update their profile information
+    - Document data cannot be changed after signing (by design, for integrity)
+    - Incorrect pre-signing data can be corrected by re-creating documents
+
+    **Response time:** Within 30 days
+
+  </Accordion>
+  <Accordion title="Right to Erasure / 'Right to be Forgotten' (Article 17)">
+    **What it is:** Data subjects can request deletion of their personal data under certain
+    conditions.
+
+    **How to fulfill with Documenso:**
+
+    - Users can delete their own accounts
+    - Document owners can delete documents
+    - Team owners can remove members
+    - Deletion removes profile data, documents, and audit logs
+
+    **Important considerations:**
+
+    - You may need to balance deletion requests against legal requirements to retain signed
+      contracts
+    - Other parties to the signed document may have rights to retain copies
+    - Consult legal counsel for appropriate retention policies
+
+    **Response time:** Within 30 days
+
+  </Accordion>
+  <Accordion title="Right to Data Portability (Article 20)">
+    **What it is:** Data subjects can receive their data in a structured, machine-readable format.
+
+    **How to fulfill with Documenso:**
+
+    - Export account data as JSON
+    - Download signed documents as PDF
+    - Export audit logs as CSV or JSON
+    - API access for programmatic export
+
+    **Response time:** Within 30 days
+
+  </Accordion>
+  <Accordion title="Right to Restriction of Processing (Article 18)">
+    **What it is:** Data subjects can request limited processing of their data under certain
+    conditions.
+
+    **How to fulfill with Documenso:**
+
+    - Account deactivation (without deletion)
+    - Marking documents as archived
+    - Custom workflows for restricted accounts
+
+    **Response time:** Within 30 days
+
+  </Accordion>
+  <Accordion title="Right to Object (Article 21)">
+    **What it is:** Data subjects can object to certain types of processing (particularly for
+    direct marketing).
+
+    **How to fulfill with Documenso:**
+
+    - Opt-out of marketing communications
+    - Disable analytics and tracking
+    - Configure privacy settings
+
+    **Response time:** Immediately for marketing; within 30 days for other objections
+
+  </Accordion>
+</Accordions>
+
+---
+
+## Data Deletion and Retention
+
+<Accordions type="multiple">
+  <Accordion title="User Account Deletion">
+    Users can delete their own accounts:
+
+    - Go to Account Settings > Delete Account
+    - Confirm deletion
+    - Account data is permanently deleted
+    - Owned documents are also deleted (or transferred first)
+
+    **What gets deleted:**
+
+    - Profile information (name, email, password hash)
+    - Authentication credentials
+    - Preferences and settings
+
+    **What may be retained:**
+
+    - Audit logs (for security and compliance)
+    - Billing records (for accounting requirements)
+    - Documents where you are a recipient (controlled by document owner)
+
+  </Accordion>
+  <Accordion title="Document Deletion">
+    Document owners can delete documents:
+
+    - Draft documents can be deleted at any time
+    - Completed documents can be deleted by the owner
+    - Deletion removes the PDF, recipient data, and audit trail
+
+    **Important:** Deleted documents cannot be recovered. Other parties may have downloaded copies.
+
+  </Accordion>
+  <Accordion title="Retention Policies">
+    **Default retention:**
+
+    - Documents retained until deleted by owner
+    - Audit logs retained for security purposes
+    - Deleted data removed from live systems immediately
+    - Backups purged according to backup retention schedule
+
+    **Legal retention requirements:**
+
+    For signed documents, you may need to balance deletion requests against:
+
+    - Legal requirements to retain signed contracts
+    - Tax and accounting record retention laws
+    - Industry-specific retention requirements
+    - The rights of other parties to the document
+
+    **Recommendation:** Establish a documented retention policy that considers:
+
+    1. Applicable laws and regulations
+    2. Business requirements
+    3. Data subject rights
+    4. Statute of limitations for potential disputes
+
+    Consult legal counsel to establish appropriate retention policies.
+
+  </Accordion>
+  <Accordion title="Self-Hosted Retention">
+    Self-hosted deployments can implement custom retention policies:
+
+    - Automated deletion after retention period
+    - Archival to separate long-term storage
+    - Audit log retention separate from documents
+    - Compliance with jurisdiction-specific requirements
+
+  </Accordion>
+</Accordions>
+
+---
+
+## Data Processing Agreement (DPA)
+
+A Data Processing Agreement is required by GDPR when a data controller engages a data processor.
+
+<Tabs items={['Documenso Cloud', 'Self-Hosted']}>
+<Tab value="Documenso Cloud">
+
+### DPA for Documenso Cloud
+
+**Availability:**
+
+- DPA available upon request
+- Contact support@documenso.com to request a DPA
+- Included in Enterprise agreements
+
+**What the DPA covers:**
+
+- Subject matter and duration of processing
+- Nature and purpose of processing
+- Type of personal data and categories of data subjects
+- Obligations and rights of the controller and processor
+- Security measures
+- Sub-processor authorization
+- Data breach notification
+- Assistance with data subject requests
+- Deletion or return of data upon termination
+
+**Standard Contractual Clauses (SCCs):**
+
+- For any data transfers outside the EU (if applicable)
+- EU Commission-approved SCCs
+- Ensures adequate safeguards for international transfers
+
+</Tab>
+<Tab value="Self-Hosted">
+
+### DPA for Self-Hosted
+
+**No DPA required with Documenso:**
+
+- No personal data is processed by Documenso
+- All processing occurs on your own infrastructure
+- Documenso does not act as a data processor
+
+**Your DPA obligations:**
+
+- If you use third-party hosting, establish DPA with hosting provider
+- If you use email service, establish DPA with email provider
+- Document all sub-processors you engage
+
+</Tab>
+</Tabs>
+
+---
+
+## Data Breach Notification
+
+Under GDPR, data breaches must be reported promptly.
+
+### Documenso's Responsibilities
+
+If Documenso (as processor) becomes aware of a personal data breach:
+
+1. **Notify you (controller) without undue delay** (target: within 24-48 hours)
+2. **Provide details** including:
+   - Nature of the breach
+   - Categories and approximate number of data subjects affected
+   - Likely consequences
+   - Measures taken or proposed to address the breach
+3. **Assist** with breach investigation and mitigation
+
+### Your Responsibilities
+
+As the data controller:
+
+1. **Assess the breach** - Determine risk to data subjects
+2. **Report to supervisory authority** (if required) - Within 72 hours of becoming aware
+3. **Notify affected individuals** (if high risk) - Without undue delay
+4. **Document the breach** - Keep records of all breaches
+
+### Self-Hosted Breach Response
+
+For self-hosted deployments:
+
+- You are responsible for detecting and responding to breaches
+- Implement monitoring and alerting
+- Establish incident response procedures
+- Document breach response plan
+
+---
+
+## Privacy by Design and Default
+
+Documenso implements privacy by design and default:
+
+<Accordions type="multiple">
+  <Accordion title="Data Minimization">
+    - Only collects necessary personal data
+    - Optional fields are clearly marked
+    - No unnecessary data sharing with third parties
+  </Accordion>
+  <Accordion title="Privacy Settings">
+    - Users control visibility of their data
+    - Team privacy settings
+    - Configurable sharing options
+    - Access code protection for sensitive documents
+  </Accordion>
+  <Accordion title="Security Measures">
+    - Encryption at rest and in transit
+    - Access controls and authentication
+    - Audit logging
+    - Regular security assessments
+  </Accordion>
+  <Accordion title="Transparency">
+    - Clear privacy notices
+    - Documented processing activities
+    - Open source codebase (auditable)
+    - Transparency reports (planned)
+  </Accordion>
+</Accordions>
+
+---
+
+## Self-Hosting for GDPR Compliance
+
+Self-hosting Documenso can simplify GDPR compliance:
+
+### Benefits
+
+- **Data residency** - Store all data in your chosen jurisdiction
+- **No external processor** - Eliminate Documenso as a processor
+- **Direct control** - Full database and infrastructure access
+- **Custom retention** - Implement your own retention policies
+- **Air-gapped deployment** - Complete data isolation
+- **Simplified DPIAs** - Fewer third parties to assess
+
+### Configuration Recommendations
+
+- Enable encryption at rest and in transit
+- Configure strong authentication (MFA)
+- Implement audit logging
+- Establish backup and disaster recovery
+- Document security controls
+- Train users on privacy practices
+
+See the [Self-Hosting Guide](/docs/self-hosting) for deployment options.
+
+---
+
+## Data Protection Impact Assessment (DPIA)
+
+A DPIA may be required when processing operations are likely to result in high risk to data subjects.
+
+### When a DPIA is Required
+
+Consider conducting a DPIA if you:
+
+- Process sensitive categories of data (health, biometric, etc.)
+- Process data on a large scale
+- Systematically monitor individuals
+- Use automated decision-making with legal effects
+- Process vulnerable populations' data (children, employees)
+
+### Documenso DPIA Support
+
+Documenso can assist with your DPIA by providing:
+
+- Description of processing operations
+- Security measures implemented
+- Sub-processor information
+- Data flow documentation
+- Risk mitigation measures
+
+Contact support@documenso.com for DPIA assistance.
+
+---
+
+## International Data Transfers
+
+### Documenso Cloud
+
+- Primary data storage: EU data centers
+- No routine transfers outside EU
+- Any transfers use Standard Contractual Clauses
+
+### Self-Hosted
+
+- You control all data locations
+- No transfers to Documenso infrastructure
+- Your responsibility to implement appropriate safeguards for international transfers
+
+---
+
+## Contact
+
+For GDPR-related inquiries:
+
+- **General questions**: support@documenso.com
+- **Data Protection Officer**: dpo@documenso.com
+- **Data Processing Agreement**: support@documenso.com
+- **Security incidents**: security@documenso.com
+
+---
+
+## Disclaimer
+
+<Callout type="warn">
+  This documentation is provided for informational purposes only and does not constitute legal
+  advice. GDPR compliance depends on your specific circumstances, including how you use Documenso,
+  what data you process, and your organisation's obligations.
+</Callout>
+
+**Consult with qualified legal counsel to:**
+
+- Determine your GDPR obligations
+- Assess lawful bases for processing
+- Draft appropriate privacy notices
+- Establish data retention policies
+- Respond to data subject requests
+- Conduct Data Protection Impact Assessments
+- Prepare for supervisory authority audits
+
+---
+
+## Related
+
+- [Privacy Policy](/docs/policies/privacy) - Documenso's privacy practices
+- [Security](/docs/policies/security) - Security measures and practices
+- [E-Sign Compliance](/docs/compliance/esign) - Electronic signature laws
+- [Self-Hosting](/docs/self-hosting) - Deploy on your own infrastructure
+- [Environment Variables](/docs/self-hosting/configuration/environment) - Security configuration
