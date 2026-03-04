@@ -1,0 +1,201 @@
+{
+  "projectType": "saas",
+  "projectName": "Documenso",
+  "projectDescription": "Open-source document signing platform with electronic signatures, templates, and team collaboration",
+  "theme": "linden",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#040404",
+  "darkColor": "#cacaca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/signing-workflow",
+              "concepts/document-lifecycle",
+              "concepts/recipient-roles",
+              "concepts/field-types",
+              "concepts/signing-certificates"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "users/getting-started/create-account",
+              "users/documents/upload-document",
+              "users/documents/add-recipients",
+              "users/documents/add-fields",
+              "users/documents/send-document",
+              "users/documents/sign-document",
+              "users/templates/overview",
+              "users/templates/create-template",
+              "users/organisations/overview",
+              "users/organisations/teams",
+              "users/organisations/single-sign-on",
+              "users/settings/profile",
+              "users/settings/api-tokens"
+            ]
+          },
+          {
+            "group": "Compliance & Security",
+            "pages": [
+              "compliance/overview",
+              "compliance/esign",
+              "compliance/signature-levels",
+              "compliance/standards",
+              "compliance/certifications",
+              "compliance/gdpr"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Self-Hosting",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "self-hosting/overview",
+              "self-hosting/getting-started/docker",
+              "self-hosting/getting-started/manual",
+              "self-hosting/getting-started/railway",
+              "self-hosting/getting-started/render"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "self-hosting/configuration/environment-variables",
+              "self-hosting/configuration/signing-certificate/overview",
+              "self-hosting/configuration/signing-certificate/local",
+              "self-hosting/configuration/signing-certificate/google-cloud",
+              "self-hosting/configuration/advanced/storage",
+              "self-hosting/configuration/advanced/email",
+              "self-hosting/configuration/advanced/database",
+              "self-hosting/configuration/advanced/background-jobs"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "self-hosting/deployment/docker-compose",
+              "self-hosting/deployment/kubernetes",
+              "self-hosting/deployment/reverse-proxy",
+              "self-hosting/deployment/ssl-certificates"
+            ]
+          },
+          {
+            "group": "Maintenance",
+            "pages": [
+              "self-hosting/maintenance/updates",
+              "self-hosting/maintenance/backups",
+              "self-hosting/maintenance/monitoring",
+              "self-hosting/maintenance/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "developers/overview",
+              "developers/getting-started/authentication",
+              "developers/getting-started/api-tokens",
+              "developers/getting-started/rate-limits"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "developers/api/overview",
+              "developers/api/versioning",
+              "developers/api/documents",
+              "developers/api/templates",
+              "developers/api/recipients",
+              "developers/api/fields",
+              "developers/api/teams"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "developers/webhooks/overview",
+              "developers/webhooks/setup",
+              "developers/webhooks/events",
+              "developers/webhooks/security"
+            ]
+          },
+          {
+            "group": "Embedding",
+            "pages": [
+              "developers/embedding/overview",
+              "developers/embedding/direct-links",
+              "developers/embedding/authoring",
+              "developers/embedding/css-variables",
+              "developers/embedding/sdks/react",
+              "developers/embedding/sdks/angular",
+              "developers/embedding/sdks/vue"
+            ]
+          },
+          {
+            "group": "Local Development",
+            "pages": [
+              "developers/local-development/setup",
+              "developers/local-development/docker",
+              "developers/local-development/database",
+              "developers/local-development/testing"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "developers/contributing/overview",
+              "developers/contributing/code-style",
+              "developers/contributing/pull-requests",
+              "developers/contributing/translations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Electronic document signing",
+    "Document templates",
+    "Team collaboration and organizations",
+    "Webhook integrations",
+    "API access (REST and tRPC)",
+    "Self-hosting support",
+    "OAuth and SSO authentication",
+    "PDF certificate signing",
+    "Audit logs and compliance",
+    "Multi-language support"
+  ],
+  "publicApiSurface": [
+    "POST /api/v2/document/create-document",
+    "POST /api/v2/document/distribute-document",
+    "GET /api/v2/document/get-document",
+    "DELETE /api/v2/document/delete-document",
+    "POST /api/v2/template/create-template",
+    "GET /api/v2/template/get-templates",
+    "POST /api/v2/envelope/create-envelope",
+    "POST /api/v2/envelope/distribute-envelope",
+    "POST /api/v2/recipient/add-recipient",
+    "POST /api/v2/field/add-field",
+    "POST /api/v2/webhook/create-webhook",
+    "GET /api/v2/team/get-team"
+  ]
+}
